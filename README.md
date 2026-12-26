@@ -30,7 +30,7 @@ Jeu 3D en monde ouvert dans Le Plessis-Bouchard (95), reconstruit avec des donn�
 
 ## Voitures
 
-16 modèles vendus en France en 2026, avec puissance, 0 à 100 km/h, vitesse maxi et masse relevés dans des fiches techniques publiques, quelques masses et dimensions étant approchées. Les carrosseries sont génériques : ce ne sont pas les modèles officiels. La tôle se déforme selon la vitesse, le point de choc, la masse et le type de voiture.
+16 modèles de voitures et 8 deux-roues (`deux.js`) vendus en France en 2026, avec puissance, 0 à 100 km/h, vitesse maxi et masse relevés dans des fiches techniques publiques, quelques masses et dimensions étant approchées. Les carrosseries sont génériques : ce ne sont pas les modèles officiels. La tôle se déforme selon la vitesse, le point de choc, la masse et le type de voiture.
 
 ## Fichiers
 
@@ -55,4 +55,8 @@ Projet amateur, sans lien avec Rockstar Games, Take-Two, les constructeurs, les 
 
 ## Personnages
 
-Habitants et joueur : maillages, peaux, vêtements et coiffures de la [communauté MakeHuman](http://www.makehumancommunity.org/) (CC0), allégés pour le web, animés par de vraies captures de mouvement (`gens.js`). Aucune personne réelle n'est représentée.
+Dix-huit habitants et le joueur, tous inventés : morphologies et visages tirés au sort parmi les formes MakeHuman, peaux photographiées, coiffures et vêtements de la [communauté MakeHuman](http://www.makehumancommunity.org/) (CC0, via le paquet npm `ara3d-data`), retouchés et reteints pour ce jeu, animés par de vraies captures de mouvement (`gens.js`). Aucune personne réelle n'est représentée.
+
+## Ce qu'on peut faire (`scene.js`)
+
+Bousculer, se battre, faire tomber et ramasser de l'argent, saluer, parler, s'asseoir, acheter puis manger ou boire en marchant, ramasser un déchet et le jeter, se soulager contre un arbre, prendre le bus, prendre un vélo, un scooter ou une moto à son conducteur.

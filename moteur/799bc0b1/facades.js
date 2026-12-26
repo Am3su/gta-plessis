@@ -44,7 +44,7 @@ float hs(int x,int y,int s){return texelFetch(tR,ivec2((x+s*5)&63,(y*7+s*11)&63)
 vec3 teinte(int s){float h=hs(3,5,s);return h<.2?vec3(.86,.87,.86):h<.36?vec3(.13,.15,.17):h<.5?vec3(.35,.43,.47):h<.62?vec3(.19,.30,.36):h<.74?vec3(.28,.10,.09):h<.86?vec3(.17,.27,.18):vec3(.33,.22,.14);}`)
  .replace('#include <color_fragment>',`
 float lit=0.;{int st=int(vW.z+.5),sd=int(vW.w+.5);bool com=st>=16;if(com)st-=16;float nb=floor(vW.x+.5),nf=floor(vW.y+.5);vec2 mt=vec2(vC.x/max(nb,1.)*vF.x,vC.y/max(nf,1.)*vF.y);if(nb<.5)mt=vC;vec3 N0=normalize(vN0),T0=vec3(N0.z,0.,-N0.x);
- int pa=st==2?(hs(1,1,sd)<.5?1:2):st==5?4:st==6?3:st==8?5:0;float ec=pa==0?.40:pa==1?1.:pa==2?.5:pa==3?.45:pa==4?.28:.36;vec3 up=vec3(mt*ec,float(pa));if(pa==0)gE=.45;vec3 pt=texture(tP,up).rgb;float mac=texture(tP,vec3(mt*.043+.3,0.)).r;vec3 mur=(pa==1||pa==2)?pt*(.55+.6*vColor):vColor*pt*(pa==0?1.32:1.25);mur*=.86+.17*mac;
+ int pa=st==2?(hs(1,1,sd)<.5?1:2):st==5?4:st==6?3:st==8?5:0;float ec=pa==0?.95:pa==1?1.:pa==2?.5:pa==3?.45:pa==4?.28:.36;vec3 up=vec3(mt*ec,float(pa));if(pa==0)gE=.20;vec3 pt=texture(tP,up).rgb;if(pa==0)pt=mix(vec3(.77),pt,.30);if(pa==4)pt=mix(vec3(.80),pt,.6);float mac=texture(tP,vec3(mt*.043+.3,0.)).r;vec3 mur=(pa==1||pa==2)?pt*(.55+.6*vColor):vColor*pt*(pa==0?1.32:1.25);mur*=.86+.17*mac;
  int la=0;ivec2 c=ivec2(floor(vC));vec2 f=fract(vC);if(nb>.5&&vC.y<nf&&vC.y>=0.){float h=hs(c.x,c.y,sd),hb=hs(c.x,3,sd);bool rz=c.y==0;int dr=int(floor(vF.z+.5)),ga=int(floor(vF.w+.5));
   if(st<3){la=h<.14?0:h<.27?3:st==0?(h>.93?15:1):st==1?(h>.9?15:2):14;if(rz){if(c.x==dr)la=4;else if(c.x==ga)la=5;}}
   else if(st==3){la=hb<.16?0:hb<.45?6:hb<.8?7:2;if(rz)la=c.x==dr?9:hb<.45?2:hb<.7?15:0;}

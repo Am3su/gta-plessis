@@ -28,6 +28,10 @@ Jeu 3D en monde ouvert dans Le Plessis-Bouchard (95), reconstruit avec des donn�
 - Physique : pesanteur, suspension, objets renversables, collisions avec tout le décor.
 - Oiseaux, cyclistes, passants, avions, cloches et ambiance sonore sont générés par le jeu.
 
+## Couleurs des façades
+
+La teinte des murs et la couleur des volets de 1 336 bâtiments ont été mesurées sur les panoramas ouverts de la commune (Panoramax, producteur « sig cavp »). Les autres bâtiments reprennent les teintes de leurs voisins. La disposition des fenêtres reste inventée.
+
 ## Voitures
 
 16 modèles de voitures et 8 deux-roues (`deux.js`) vendus en France en 2026, avec puissance, 0 à 100 km/h, vitesse maxi et masse relevés dans des fiches techniques publiques, quelques masses et dimensions étant approchées. Les carrosseries sont génériques : ce ne sont pas les modèles officiels. La tôle se déforme selon la vitesse, le point de choc, la masse et le type de voiture.

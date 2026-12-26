@@ -59,7 +59,7 @@ Projet amateur, sans lien avec Rockstar Games, Take-Two, les constructeurs, les 
 
 ## Personnages
 
-Dix-huit habitants et le joueur, tous inventés : morphologies et visages tirés au sort parmi les formes MakeHuman, peaux photographiées, coiffures et vêtements de la [communauté MakeHuman](http://www.makehumancommunity.org/) (CC0, via le paquet npm `ara3d-data`), retouchés et reteints pour ce jeu, animés par de vraies captures de mouvement (`gens.js`). Aucune personne réelle n'est représentée.
+Soixante habitants, commerçants, policiers et enfants, plus le joueur : modèles de la bibliothèque [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (licence MIT, copyright Microsoft 2020, texte dans `gens/ROCKETBOX-LICENSE.txt`), allégés, recalés sur un squelette simple et retouchés pour certaines tenues. Ce sont des personnages de synthèse, aucun habitant réel n'est représenté. Cent quarante-sept mouvements capturés viennent de la même bibliothèque, les chutes et le coup de poing de Carnegie Mellon.
 
 ## Ce qu'on peut faire (`scene.js`)
 

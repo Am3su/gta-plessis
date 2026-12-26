@@ -51,7 +51,9 @@ Pour lancer en local : `python3 -m http.server` puis http://localhost:8000
 - © les contributeurs d'OpenStreetMap, ODbL.
 - Photos de la mairie, de l'église Saint-Nicolas, du centre culturel et du parc Yves Carric : Chabe01, Wikimedia Commons, CC BY-SA 4.0 (recadrées).
 - Matières, meubles et objets photoscannés : [Poly Haven](https://polyhaven.com), CC0, en partie via le paquet npm `fitout-assets`.
-- Arbres : générateur [ez-tree](https://github.com/dgreenheck/ez-tree) de Daniel Greenheck, licence MIT.
+- Arbres : générateur [ez-tree](https://github.com/dgreenheck/ez-tree) de Daniel Greenheck, licence MIT. Tilleuls, thuyas, écorce et rameaux : [Amazon Lumberyard Bistro](https://developer.nvidia.com/orca/amazon-lumberyard-bistro) (ORCA), licence CC-BY 4.0, géométrie allégée et teintes modifiées.
+- Véhicules : modèles du simulateur [CARLA](https://carla.org), licence CC-BY 4.0, repris par le dépôt UB-MR (ub-cavas), allégés, repeints et retexturés. Les marques et logos visibles appartiennent à leurs propriétaires ; ce jeu n'est ni affilié ni approuvé par eux.
+- Visages affinés avec [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3) à partir des textures d'origine.
 - Mouvements des personnages : captures de l'université Carnegie Mellon. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Conversion BVH : B. Hahne.
 - three.js, licence MIT.
 

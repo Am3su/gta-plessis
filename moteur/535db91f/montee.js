@@ -25,7 +25,7 @@ export function montees(C){const L=[],PO=new Map(),{P}=C;
  function entre(o,h,c,s,op={}){if(!h?.B)return op.fin?.();const q={o,h,c,s,op,et:'va',t:0,vs:0,g:'in'};if(c.vs.deux){const z=A.CAT[c.type].siege?.[1]??-.2;q.pts=chemin(o,c,1,[.46+Math.max(0,(c.li||0)*-.4),z]);q.cap=c.a;q.s=1}else{const r=rep(c,s);q.r=r;q.pts=chemin(o,c,s,r.pied);q.cap=c.a-s*1.25}L.push(q);return q}
  // ---------- sortie
  function sort(o,h,c,s,op={}){if(!h?.B)return op.fin?.();const q={o,h,c,s,op,et:c.vs.deux?'demonte':'ouvreI',t:0,vs:0,g:'out'};if(!c.vs.deux)q.r=rep(c,s);L.push(q);return q}
- const assis=(c,h,s)=>{const H=c.vs.H;h.un=null;h.o.vol=H.vol;h.o.vz=H.vol[2]-H.siege[2];h.o.siege=H.siege[1]-.13;h.pose='volant';h.mainlibre=s>0?0:3;const e=Math.min(1,(c.s.H-.10-H.siege[1]+.13)/(1.02*(h.m.H?.h||1.75)/1.75));return Math.min(1,e)};
+ const assis=(c,h,s)=>{const H=c.vs.H;h.un=null;h.o.vol=H.vol;h.o.rv=H.rv;h.o.vz=H.vol[2]-H.siege[2];h.o.siege=H.siege[1]-.13;h.pose='volant';h.mainlibre=s>0?0:3;const e=Math.min(1,(c.s.H-.10-H.siege[1]+.13)/(1.02*(h.m.H?.h||1.75)/1.75));return Math.min(1,e)};
  const roule=(c,dt,k)=>{if(Math.abs(c.v)<.05){c.v=0;return}c.v*=Math.exp(-dt*k);const x=c.x+Math.sin(c.a)*c.v*dt,z=c.z+Math.cos(c.a)*c.v*dt,q=A.push(x,z,.9,0);if(!q.hit){c.x=x;c.z=z}else c.v=0;c.dt=dt;A.place(c)};
  function pas(dt){pasPortes(dt);for(let i=L.length;i--;){const q=L[i];if(q.fini||q.c.gone||q.h.fin){L.splice(i,1);if(!q.fini)q.op.rate?.();continue}q.t+=dt;q.vs=0;const{o,h,c,s}=q,moi=o==P;
   if(q.et=='va'){roule(c,dt,2.6);if(marche(q,dt,moi?(q.op.vite?4.6:2.7):q.op.vite?4.4:2.2)||q.t>4.5){if(q.t>4.5){const but=c.vs.deux?[.46,-.2]:q.r.pied;[o.x,o.z]=versMonde(c,...but)}q.et=c.vs.deux?(c.tombe?'releve':'enjambe'):'ouvre';q.t=0;q.init=0}place(o,h)}

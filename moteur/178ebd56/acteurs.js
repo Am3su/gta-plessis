@@ -5,7 +5,7 @@ import {contact,autour,detache,G9} from './objets.js';
 import {velo} from './vie.js';
 import {human,anim,oubli,RUE,charge,joue} from './gens.js';
 import {DEUX,creeDeux,TEINTES} from './deux.js';
-import {CAT,corps,roues,choc,neuf as neuf0,accel,LUM} from './voitures.js';
+import {CAT,corps,roues,choc,neuf as neuf0,accel,LUM,niveau,jette} from './voitures.js';
 export {LUM};
 
 // ---------- voitures (catalogue et tôle dans voitures.js)
@@ -21,7 +21,7 @@ export function mkCar(type,x,z,a,color){if(!CAT[type])type='clio';const s=SPEC[t
  W.scene.add(vs.o);cars.push(c);place(c);return c}
 // choc en repère monde : normale (nx,nz) dirigée vers la voiture, vitesse d'impact
 export function frappe(c,q,nx,nz,sp,cb){if(c.vs.deux){const e=Math.min(1,sp/14);c.hp-=e*40;const r={e,av:1,verre:sp>6};cb?.(r,c.x,c.y+.5,c.z,c);return r}const s=Math.sin(c.a),k=Math.cos(c.a);const lx=nx*k-nz*s,lz=nx*s+nz*k;const w=c.s.Wd/2,L=c.s.L/2;let px=-lx*w,pz=q-lz*w;if(Math.abs(lz)>.6)pz=-Math.sign(lz)*L;else px=-Math.sign(lx||1)*w;pz=Math.max(-L,Math.min(L,pz));const r=choc(c.vs,px,.55,pz,lx,lz,sp);c.hp-=r.e*(r.av?62:34);c.tire=(c.vs.wd[1]-c.vs.wd[0])*.5+(c.vs.flat[1]-c.vs.flat[0])*.3;const wx=c.x+k*px+s*pz,wz=c.z-s*px+k*pz;cb?.(r,wx,c.y+.6,wz,c);return r}
-export const rmCar=c=>{if(c.pil){oubli(c.pil);c.pil=null}W.scene.remove(c.o);c.vs.m.dispose();c.vs.w.dispose();if(c.vs.own&&!c.vs.deux)c.vs.b.geometry.dispose();const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);c.gone=1};
+export const rmCar=c=>{if(c.cond){oubli(quitteVolant(c))}if(c.pil){oubli(c.pil);c.pil=null}W.scene.remove(c.o);c.vs.deux?(c.vs.m.dispose(),c.vs.w.dispose()):jette(c.vs);if(c.vs.own&&!c.vs.deux)c.vs.b.geometry.dispose();const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);c.gone=1};
 const vx=new T.Vector3(),vz=new T.Vector3(),vy=new T.Vector3(),mm=new T.Matrix4();
 export function place(c){if(c.vs.deux)return poseDeux(c);const s=Math.sin(c.a),k=Math.cos(c.a),w=c.s.wb/2,t=c.s.Wd/2;if(c.dyn)return poseDyn(c);const H=c.pk?(x,z)=>pied(x,z)-.05:hAt;const f=H(c.x+s*w,c.z+k*w),b=H(c.x-s*w,c.z-k*w),l=H(c.x+k*t,c.z-s*t),r=H(c.x-k*t,c.z+s*t);vz.set(s*w*2,f-b,k*w*2).normalize();vx.set(k*t*2,l-r,-s*t*2).normalize();vy.crossVectors(vz,vx).normalize();vx.crossVectors(vy,vz);mm.makeBasis(vx,vy,vz);c.y=(c.pk?(l+r)/2:(f+b)/2)+.09;{const d=(c.x-c.lx)*s+(c.z-c.lz)*k;c.lx=c.x;c.lz=c.z;const st=c.st||0;if(Math.abs(d)<4)c.vs.sp+=d/c.vs.G.r;if(!c.vs.ini||Math.abs(d)>1e-4||st!=c.vs.lst){c.vs.ini=1;c.vs.lst=st;roues(c.vs,st)}}c.o.position.set(c.x,c.y,c.z);c.o.quaternion.setFromRotationMatrix(mm);if(c.pit||c.rol){c.o.rotateX(c.pit);c.o.rotateZ(c.rol)}}
 // ---------- suspension : quatre ressorts amortis, pesanteur, tangage et roulis calculés à chaque pas
@@ -84,8 +84,13 @@ export function drive(c,dt,P,all,vmax,goal){const A=c.ai;A.s+=c.v*dt;while(A.s>=
  if(A.ign>0)A.ign-=dt;else{for(const o of all)if(o!=c&&Math.abs(o.x-c.x)<22&&Math.abs(o.z-c.z)<22&&!(goal&&o==P.car)){const h=Math.cos(o.a-c.a);if(h>-.4||o.ai==null)ob(o.x,o.z,1.2)}if(!P.car&&!goal)ob(P.x,P.z,.4);for(const p of peds)if((p.et||p.velo)&&Math.abs(p.x-c.x)<16&&Math.abs(p.z-c.z)<16)ob(p.x,p.z,p.velo?.6:.4)}
  if(bl&&c.v<.4){A.block+=dt;if(A.block>5){A.ign=2.5;A.block=0;if(!goal&&Math.hypot(P.x-c.x,P.z-c.z)<25)c.honk=1}}else A.block=Math.max(0,A.block-dt);
  c.v+=Math.max(-13*dt,Math.min((goal?9:3.6)*dt,tv-c.v));c.st+=(Math.max(-.9,Math.min(.9,-da*1.6))-c.st)*Math.min(1,dt*6);c.a+=Math.max(-1,Math.min(1,da*2.6))*Math.min(1.9,c.v*.42)*dt;c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;
- const lp=lane({e:A.e},at(A.e,A.d,A.s));const ex=lp[0]-c.x,ez=lp[1]-c.z,er=Math.hypot(ex,ez);if(er>4.5){c.x+=ex*dt*1.6;c.z+=ez*dt*1.6}c.dt=dt;place(c);if(c.pil)anim(c.pil,0,dt,0,Math.hypot(c.x-P.x,c.z-P.z))}
+ const lp=lane({e:A.e},at(A.e,A.d,A.s));const ex=lp[0]-c.x,ez=lp[1]-c.z,er=Math.hypot(ex,ez);if(er>4.5){c.x+=ex*dt*1.6;c.z+=ez*dt*1.6}c.dt=dt;place(c);if(c.pil)anim(c.pil,0,dt,0,Math.hypot(c.x-P.x,c.z-P.z));if(c.cond){c.cond.o.st=-c.st;anim(c.cond,0,dt,0,8+Math.hypot(c.x-P.x,c.z-P.z))}}
 
+// ---------- au volant : le joueur et les conducteurs proches sont assis dans leur voiture
+export function auVolant(c,h){const q=c.vs.H;h.un=null;h.o.vol=q.vol;h.o.vz=q.vol[2]-q.siege[2];h.o.siege=q.siege[1]-.13;h.pose='volant';h.g.visible=true;c.vs.o.add(h.g);h.g.position.set(q.siege[0],0,q.siege[2]);h.g.rotation.set(0,0,0);const e=Math.min(1,(c.s.H-.10-q.siege[1]+.13)/(1.02*(h.m.H?.h||1.75)/1.75));h.g.scale.setScalar(Math.min(1,e));c.cond=h}
+export function quitteVolant(c){const h=c.cond;if(!h)return;c.cond=null;c.vs.o.remove(h.g);h.pose=0;h.o.vol=null;h.g.scale.setScalar(h.o.h||1);return h}
+export function conducteurs(P,n){const l=cars.filter(c=>c.ai&&!c.vs.deux&&c.type).map(c=>[Math.hypot(c.x-P.x,c.z-P.z),c]).sort((a,b)=>a[0]-b[0]);l.forEach(([d,c],i)=>{if(i<n&&d<34){if(!c.cond){const h=human({n:pk(dispo())});h.m.p.then(()=>{if(!c.gone&&c.ai&&!c.cond&&h.k)auVolant(c,h);else oubli(h)}).catch(()=>{})}}else if(c.cond&&d>42){const h=quitteVolant(c);oubli(h)}})}
+export {niveau};
 // ---------- voitures garées
 export const parked=[];
 export function mkParked(){let id=0;for(const r of W.roads){if(r.foot||/autor|Bret|Rond|empierr/.test(r.nat)||r.w<4.4||r.imp<5)continue;const c=[0];const l=r.l;for(let i=1;i<l.length;i++)c.push(c[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));const len=c[c.length-1],e={l,c,len};for(let s=11;s<len-11;s+=6.2){const h=rnd(++id);if(h>.17)continue;const q=at(e,1,s);const sd=(id>>3)%2?1:-1,o=(r.w/2+.55)*sd;const x=q[0]-q[3]*o,z=q[1]+q[2]*o;{let ko=0;const ex=-q[3]*sd,ez=q[2]*sd;for(const u of[-2.1,-1.05,0,1.05,2.1])for(const v of[-.5,.35,.95])if(!ko&&!libre(x+q[2]*u+ex*v,z+q[3]*u+ez*v,.16))ko=1;if(!ko)for(const v of[-1.6,0,1.6])autour(x+q[2]*v,z+q[3]*v,o=>{if(contact(o,x+q[2]*v,z+q[3]*v,1.05))ko=1});if(ko)continue}const nr=nearRoad(x,z,7,1);if(nr&&nr.d<nr.r.w/2+.3)continue;if(Math.abs(x)>HX-20||Math.abs(z)>HY-20)continue;let r2=rnd(id+.5)*TOTW,ty='clio';for(const k in SPEC){r2-=SPEC[k].w;if(r2<0){ty=k;break}}parked.push({x,z,a:Math.atan2(q[2],q[3])+(sd<0&&!0?Math.PI:0),ty,col:tir(ty,rnd(id+.7)),c:null,gone:0})}}}

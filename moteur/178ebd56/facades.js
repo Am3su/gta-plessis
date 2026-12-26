@@ -1,5 +1,6 @@
 // Façades modernes : cellules (fenêtres, portes, balcons) dessinées une fois, puis assemblées au pixel sur chaque mur
 import * as T from 'three';
+import {Mate,PETIT,VENT_GLSL} from './rendu.js';
 import {rnd,U} from './monde.js';
 import {couches} from './matieres.js';
 export const RT=(()=>{const a=new Uint8Array(4096);for(let i=0;i<4096;i++)a[i]=Math.floor(rnd(i+1.37)*256);return a})();
@@ -35,7 +36,7 @@ function cellules(N){const L=[],mk=f=>{const a=document.createElement('canvas'),
 const pile=(L,N,an,srgb)=>{const d=new Uint8Array(N*N*4*L.length);L.forEach((s,k)=>{for(let y=0;y<N;y++)d.set(s.subarray((N-1-y)*N*4,(N-y)*N*4),(k*N+y)*N*4)});const t=new T.DataArrayTexture(d,N,N,L.length);t.format=T.RGBAFormat;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=an;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
 const RC=[[0,0,0,0],[.33,.33,.67,.8],[.28,.33,.72,.8],[.41,.54,.59,.8],[.335,0,.665,-.765],[.12,0,.88,-.765],[0,0,0,0],[.15,0,.85,.87],[.12,.31,.64,.81],[.06,0,.94,.9],[-.2,.22,1.2,.84],[0,0,0,0],[.1,0,.9,-.88],[0,0,0,0],[.31,.32,.69,.79],[.28,.33,.72,.8]].map(a=>new T.Vector4(...a));
 export function matiere(petit){const N=petit?256:512,c=cellules(N),an=petit?4:8;const tC=pile(c.map(a=>a[0]),N,an,1),tM=pile(c.map(a=>a[1]),N,an,0);const tP=couches('murs_d',6,petit?256:512,1,an),tQ=petit?null:couches('murs_n',6,512,0,an);const tR=new T.DataTexture(RT,64,64,T.RedFormat);tR.minFilter=tR.magFilter=T.NearestFilter;tR.unpackAlignment=1;tR.needsUpdate=true;
- const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:{value:tC},tM:{value:tM},tP:{value:tP},tQ:{value:tQ},tR:{value:tR},uN:U.nuit,uH:U.hor,uZ:U.zen,uS:U.sol,rc:{value:RC}});
+ const m=new Mate({vertexColors:true,side:T.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:{value:tC},tM:{value:tM},tP:{value:tP},tQ:{value:tQ},tR:{value:tR},uN:U.nuit,uH:U.hor,uZ:U.zen,uS:U.sol,rc:{value:RC}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 cu;attribute vec4 aW;attribute vec4 aF;varying vec2 vC;varying vec4 vW;varying vec4 vF;varying vec3 vN0,vP0;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC=cu;vW=aW;vF=aF;vN0=normal;vP0=position;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 precision highp sampler2DArray;uniform sampler2DArray tC,tM,tP${petit?'':',tQ'};uniform sampler2D tR;uniform float uN;uniform vec3 uH,uZ,uS;uniform vec4 rc[16];varying vec2 vC;varying vec4 vW;varying vec4 vF;varying vec3 vN0,vP0;vec3 gN;float gK=0.;vec4 gR=vec4(.5,.5,1.,0.);float gE=1.15;

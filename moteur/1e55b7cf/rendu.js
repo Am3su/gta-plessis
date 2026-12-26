@@ -1,6 +1,6 @@
 // Lumière et image : soleil en deux cascades d'ombres, ombres de nuages, occlusion ambiante, halos et étalonnage
 import * as T from 'three';
-export const PETIT=matchMedia('(pointer:coarse)').matches||/[?&]tel/.test(location.search),PRES=PETIT?27:40,LOIN=PETIT?170:270;
+export const PETIT=matchMedia('(pointer:coarse)').matches||/[?&]tel/.test(location.search),PRES=PETIT?27:52,LOIN=PETIT?170:270;
 // ---------- le même soleil éclaire une fois ; l'ombre fine près du joueur se fond dans une ombre large qui couvre tout le quartier
 {const C=T.ShaderChunk,i=C.lights_fragment_begin.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'),j=C.lights_fragment_begin.search(/#endif\s*#if \( NUM_RECT_AREA_LIGHTS > 0 \)/);
  if(i<0||j<0)console.warn('éclairage : version de three inattendue');else{const old=C.lights_fragment_begin.slice(i,j+6);
@@ -54,7 +54,7 @@ export function creeImage(ren,U){
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   // étalonnage : noirs légèrement bleutés, hautes lumières chaudes, contraste doux
-  vec3 g=gl_FragColor.rgb;float L=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(L),g,1.10);g=mix(g*vec3(.96,.99,1.05),g*vec3(1.035,1.0,.955),smoothstep(.05,.7,L));vec2 v=u-.5;g*=1.-dot(v,v)*.34;gl_FragColor.rgb=max(g,0.);
+  vec3 g=gl_FragColor.rgb;float L=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(L),g,mix(.58,1.10,smoothstep(.01,.38,L)));g=mix(g*vec3(1.0,.995,.985),g*vec3(1.03,1.0,.96),smoothstep(.05,.7,L));vec2 v=u-.5;g*=1.-dot(v,v)*.34;gl_FragColor.rgb=max(g,0.);
   #include <colorspace_fragment>
   float b=fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor.rgb+=b*.012*gr;}`,{toneMapped:true});
  const vide=()=>{for(const r of[rt,rA,rF,...B])r?.dispose();rt?.depthTexture?.dispose();rt=null;B=[]};

@@ -30,7 +30,7 @@ Jeu 3D en monde ouvert dans Le Plessis-Bouchard (95), reconstruit avec des donn�
 
 ## Couleurs des façades
 
-La teinte des murs et la couleur des volets de 1 336 bâtiments ont été mesurées sur les panoramas ouverts de la commune (Panoramax, producteur « sig cavp »). Les autres bâtiments reprennent les teintes de leurs voisins. La disposition des fenêtres reste inventée.
+La teinte des murs et la couleur des volets de 1 336 bâtiments ont été mesurées sur les panoramas ouverts de la commune (Panoramax, producteur « sig cavp »). Les autres bâtiments reprennent les teintes de leurs voisins. L'église Saint-Nicolas, l'hôtel de ville, leur place, la Chaussée Jules-César et une vingtaine d'immeubles sont modelés d'après ces mêmes photos (étages, travées, balcons, matériaux, toits). La couleur des trottoirs y a aussi été relevée quand elle était visible. Ailleurs, la position exacte des fenêtres, des balcons et des portes reste inventée, dans le style des immeubles voisins.
 
 ## Voitures
 

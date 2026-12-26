@@ -1,6 +1,7 @@
 // Personnages, voitures, circulation, piétons, police
 import * as T from 'three';
 import {W,hAt,HK,segD,nearRoad,rnd,HX,HY,canvas} from './monde.js';
+import {human,anim,oubli,RUE,charge} from './gens.js';
 import {CAT,corps,roues,choc,neuf,accel,LUM} from './voitures.js';
 export {LUM};
 
@@ -30,14 +31,7 @@ export function push(x,z,r,y,over){let hit=0,nx=0,nz=0,hedge=0;const seen=[];con
  return{x,z,hit,nx,nz,hedge}}
 
 // ---------- personnages
-const mc={};const cloth=c=>mc[c]=mc[c]||new T.MeshLambertMaterial({color:c});
-const G={leg:new T.CapsuleGeometry(.085,.3,3,8).translate(0,-.2,0),arm:new T.CapsuleGeometry(.06,.24,3,8).translate(0,-.15,0),tor:new T.CapsuleGeometry(.17,.3,4,10).scale(1.12,1,.72),hip:new T.CapsuleGeometry(.15,.08,3,10).scale(1.08,1,.8),head:new T.SphereGeometry(.125,14,12).scale(.92,1.14,1),hair:new T.SphereGeometry(.137,16,10,0,6.3,0,1.5).scale(.95,1.1,1.05).rotateX(-.32),shoe:new T.BoxGeometry(.11,.08,.27).translate(0,-.43,.05),hand:new T.SphereGeometry(.05,8,6).translate(0,-.33,0),neck:new T.CylinderGeometry(.05,.06,.12,8),eye:new T.SphereGeometry(.014,6,5),nose:new T.SphereGeometry(.018,6,5).scale(.8,1.2,1),ear:new T.SphereGeometry(.026,6,5).scale(.45,1,.8),mouth:new T.BoxGeometry(.045,.009,.012),col:new T.TorusGeometry(.075,.022,6,14).rotateX(Math.PI/2),belt:new T.CylinderGeometry(.172,.172,.045,14).scale(1.05,1,.8)};
-export function human(o){const g=new T.Group(),b=new T.Group();g.add(b);const m=(ge,c,p,x=0,y=0,z=0)=>{const q=new T.Mesh(ge,cloth(c));q.position.set(x,y,z);q.castShadow=true;p.add(q);return q};const sk=o.skin||'#d9a282';
- m(G.hip,o.pant,b,0,.94);m(G.tor,o.top,b,0,1.24);m(G.neck,sk,b,0,1.52);const hd=new T.Group();hd.position.y=1.66;b.add(hd);m(G.head,sk,hd);m(G.hair,o.hair||'#2c211a',hd,0,.02,-.018);m(G.eye,'#1a1a1a',hd,.045,.01,.12);m(G.eye,'#1a1a1a',hd,-.045,.01,.12);m(G.nose,sk,hd,0,-.02,.128);m(G.ear,sk,hd,.112,-.005,0);m(G.ear,sk,hd,-.112,-.005,0);m(G.mouth,'#9c5a4c',hd,0,-.066,.112);m(G.col,o.top,b,0,1.475);m(G.belt,'#23201d',b,0,1.015);
- const limb=(x,y,up,lo,geo,c,c2,end,ce,l)=>{const a=new T.Group();a.position.set(x,y,0);b.add(a);m(geo,c,a);const k=new T.Group();k.position.y=-l;a.add(k);m(geo,c2,k).scale.set(.88,1,.88);m(end,ce,k);return[a,k]};
- const L=[-1,1].map(s=>limb(s*.095,.9,0,0,G.leg,o.pant,o.pant,G.shoe,o.shoe||'#e9e9ea',.43)),A=[-1,1].map(s=>limb(s*.245,1.42,0,0,G.arm,o.top,o.sleeve||o.top,G.hand,sk,.29));const h=o.h||1;g.scale.setScalar(h);
- return{g,b,hd,L,A,ph:Math.random()*6}}
-export function anim(h,sp,dt,jump){h.ph+=dt*(sp>3.5?2.6+sp*1.35:2.2+sp*3.1);const w=Math.min(1,sp/1.2),run=Math.min(1,Math.max(0,(sp-2.2)/3)),amp=(.5+.45*run)*w,p=Math.sin(h.ph);[0,1].forEach(i=>{const s=i?1:-1,q=Math.sin(h.ph)*s,c=Math.cos(h.ph)*s;h.L[i][0].rotation.x=-q*amp-run*.12;h.L[i][1].rotation.x=w*(.12+Math.max(0,c)*(.75+.75*run));h.A[i][0].rotation.x=q*amp*.85;h.A[i][0].rotation.z=s*(.09+.05*run);h.A[i][1].rotation.x=-(.15+run*1.25)*Math.max(.35,w)});h.b.position.y=Math.abs(Math.cos(h.ph))*.045*w-.03*w;h.b.rotation.x=run*.14;h.b.rotation.y=p*.06*w;if(jump){h.L[0][0].rotation.x=-.7;h.L[0][1].rotation.x=1;h.L[1][0].rotation.x=.25}}
+export {human,anim};
 
 // ---------- réseau routier
 export const net={nodes:[],edges:[]};
@@ -71,11 +65,13 @@ export function mkParked(){let id=0;for(const r of W.roads){if(r.foot||/autor|Br
 export function streamParked(P){for(const p of parked){if(p.gone)continue;const d=Math.abs(p.x-P.x)+Math.abs(p.z-P.z);if(d<200&&!p.c){p.c=mkCar(p.ty,p.x,p.z,p.a,p.col);p.c.pk=p;return}if(d>270&&p.c&&p.c!=P.car){rmCar(p.c);p.c=null}}}
 
 // ---------- piétons
-export const peds=[];const tops=['#8f2f35','#2f4a72','#d8d2c4','#3c3f45','#5c7a57','#c78a3a','#6d5480','#1f2328','#b9c4cc'],pants=['#2b3242','#1e1f24','#6a5d4b','#4a5564'],skins=['#e8b894','#d9a282','#b67c56','#8a5a3c','#5e3c28'],hairs=['#1c1612','#4a3222','#8a6236','#b9a88c','#6b6b6b'];const pk=a=>a[Math.random()*a.length|0];
-export function spawnPed(P,r0=35,r1=120){const e=spot(P,r0,r1);if(!e||/autor|Bret/.test(e.r.nat))return;const h=human({top:pk(tops),pant:pk(pants),skin:pk(skins),hair:pk(hairs),shoe:pk(['#222','#ddd','#5a3a28']),h:.9+Math.random()*.14});const sd=Math.random()<.5?1:-1,d=Math.random()<.5?1:-1,s=Math.random()*e.len;W.scene.add(h.g);const q=at(e,d,s),o=(e.r.w/2+1)*sd;const p={h,e,d,s,sd,x:q[0]-q[3]*o,z:q[1]+q[2]*o,a:0,v:1.1+Math.random()*.5,down:0,flee:0};peds.push(p);return p}
-export const rmPed=p=>{W.scene.remove(p.h.g);peds.splice(peds.indexOf(p),1)};
-export function walk(p,dt,P,hitCb){const g=p.h.g;if(p.down>0){p.down-=dt;const t=Math.min(1,p.down>2.6?(3.2-p.down)*3:p.down*1.4);p.x+=(p.kx||0)*dt;p.z+=(p.kz||0)*dt;p.kx*=.93;p.kz*=.93;g.position.set(p.x,hAt(p.x,p.z)+.12*t+(p.down>2.6?.4:0),p.z);g.rotation.set(-1.45*t,p.a,0,'YXZ');if(p.down<=0){g.rotation.set(0,p.a,0);p.flee=6}return}
+export const peds=[];const pk=a=>a[Math.random()*a.length|0];
+// visages chargés un par un pour ne pas bloquer le jeu, puis tirés au sort sans doublon proche
+let nv=3;const suite=[...RUE].sort(()=>Math.random()-.5);const dispo=()=>{const l=suite.slice(0,nv);if(nv<suite.length&&l.every(n=>charge(n).ok))nv++;const pris=peds.map(p=>p.h.n),li=l.filter(n=>!pris.includes(n));return li.length?li:l};
+export function spawnPed(P,r0=35,r1=120){const e=spot(P,r0,r1);if(!e||/autor|Bret/.test(e.r.nat))return;const h=human({n:pk(dispo()),h:.96+Math.random()*.08});const sd=Math.random()<.5?1:-1,d=Math.random()<.5?1:-1,s=Math.random()*e.len;W.scene.add(h.g);const q=at(e,d,s),o=(e.r.w/2+1)*sd;const p={h,e,d,s,sd,x:q[0]-q[3]*o,z:q[1]+q[2]*o,a:0,v:1.1+Math.random()*.5,down:0,flee:0};peds.push(p);return p}
+export const rmPed=p=>{W.scene.remove(p.h.g);oubli(p.h);peds.splice(peds.indexOf(p),1)};
+export function walk(p,dt,P,hitCb){const g=p.h.g;if(p.down>0){p.down-=dt;const t=Math.min(1,p.down>2.6?(3.2-p.down)*3:p.down*1.4);p.x+=(p.kx||0)*dt;p.z+=(p.kz||0)*dt;p.kx*=.93;p.kz*=.93;g.position.set(p.x,hAt(p.x,p.z)+.12*t+(p.down>2.6?.4:0),p.z);g.rotation.set(-1.45*t,p.a,0,'YXZ');anim(p.h,0,dt,0,0,t);if(p.down<=0){g.rotation.set(0,p.a,0);p.flee=6}return}
  const sp=p.flee>0?4.6:p.v;p.flee-=dt;p.s+=sp*dt;if(p.s>p.e.len){const n=net.nodes[p.d>0?p.e.b:p.e.a];const o=net.edges.filter(e=>(e.a==(p.d>0?p.e.b:p.e.a)||e.b==(p.d>0?p.e.b:p.e.a))&&!/autor|Bret/.test(e.r.nat));const nid=p.d>0?p.e.b:p.e.a;const e=o[Math.random()*o.length|0]||p.e;const nd=e.a==nid?1:-1;if(nd!=p.d||1){p.d=nd}p.e=e;p.s=0}
  const q=at(p.e,p.d,p.s);const o=(p.e.r.w/2+1)*p.sd;const tx=q[0]-q[3]*o,tz=q[1]+q[2]*o;const dx=tx-p.x,dz=tz-p.z,D=Math.hypot(dx,dz);const st=Math.min(D,(sp+Math.max(0,D-1)*.8)*dt);if(D>.02){p.x+=dx/D*st;p.z+=dz/D*st;const ta=Math.atan2(dx,dz);p.a+=Math.atan2(Math.sin(ta-p.a),Math.cos(ta-p.a))*Math.min(1,dt*7)}
  const c=P.car;if(c&&Math.abs(c.v)>2.5){const X=p.x-c.x,Z=p.z-c.z,d=Math.hypot(X,Z);const f=X*Math.sin(c.a)+Z*Math.cos(c.a),l=Math.abs(X*Math.cos(c.a)-Z*Math.sin(c.a));if(d<14&&f*Math.sign(c.v)>0&&l<2.2)p.flee=3;if(Math.abs(f)<c.s.L/2+.25&&l<c.s.Wd/2+.25){p.down=3.2;p.kx=Math.sin(c.a)*c.v*.55;p.kz=Math.cos(c.a)*c.v*.55;hitCb(p)}}
- g.position.set(p.x,hAt(p.x,p.z)+.08,p.z);g.rotation.y=p.a;anim(p.h,sp,dt)}
+ g.position.set(p.x,hAt(p.x,p.z)+.08,p.z);g.rotation.y=p.a;anim(p.h,sp,dt,0,Math.hypot(p.x-P.x,p.z-P.z))}

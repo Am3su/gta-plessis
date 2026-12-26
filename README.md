@@ -45,3 +45,7 @@ Pour lancer en local : `python3 -m http.server` puis http://localhost:8000
 - three.js, licence MIT.
 
 Projet amateur, sans lien avec Rockstar Games, Take-Two, les constructeurs, les commerces cités ni la commune. Intérieurs, prix, personnages et missions sont inventés.
+
+## Personnages
+
+Habitants et joueur : maillages, peaux, vêtements et coiffures de la [communauté MakeHuman](http://www.makehumancommunity.org/) (CC0), allégés pour le web et animés par le jeu (`js/gens.js`). Aucune personne réelle n'est représentée.

@@ -34,8 +34,8 @@ Jeu 3D en monde ouvert dans Le Plessis-Bouchard (95), reconstruit avec des donn�
 
 ## Fichiers
 
-- `index.html`, `js/` : le jeu (three.js, sans étape de compilation)
-- `js/monde.js` sol et rues, `facades.js` et `bati.js` bâtiments, `nature.js` arbres et mobilier, `vie.js` oiseaux et sons, `gens.js` personnages, `voitures.js`, `interieur.js` boutiques, `carte.js` plan
+- `index.html`, `moteur/<version>/` : le jeu (three.js, sans étape de compilation)
+- `monde.js` sol et rues, `facades.js` et `bati.js` bâtiments, `nature.js` arbres et mobilier, `vie.js` oiseaux et sons, `gens.js` personnages, `voitures.js`, `interieur.js` boutiques, `carte.js` plan
 - `ville.json` : la ville ; `img/sol.webp` : nature des sols ; `gens/` personnages ; `int/` pièces vues de la vitrine ; `mat/` matières ; `obj/` meubles et arbres ; `img/p*` panoramas ; `img/l*` photos des lieux
 
 Pour lancer en local : `python3 -m http.server` puis http://localhost:8000
@@ -55,4 +55,4 @@ Projet amateur, sans lien avec Rockstar Games, Take-Two, les constructeurs, les 
 
 ## Personnages
 
-Habitants et joueur : maillages, peaux, vêtements et coiffures de la [communauté MakeHuman](http://www.makehumancommunity.org/) (CC0), allégés pour le web, animés par de vraies captures de mouvement (`js/gens.js`). Aucune personne réelle n'est représentée.
+Habitants et joueur : maillages, peaux, vêtements et coiffures de la [communauté MakeHuman](http://www.makehumancommunity.org/) (CC0), allégés pour le web, animés par de vraies captures de mouvement (`gens.js`). Aucune personne réelle n'est représentée.

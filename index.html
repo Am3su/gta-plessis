@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--blue:#12399a;--green:#17633c;--red:#d11f2b;--ink:#10151b;--y:#ffd23e}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:#20303c;color:#fff;font:16px/1.4 Overpass,"DIN Alternate",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-canvas#vue{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#fondu{position:fixed;inset:0;z-index:2;background:#0d1114;opacity:0;pointer-events:none}canvas#vue{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 button{font:600 16px/1.2 Overpass,Arial,sans-serif;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -59,8 +59,8 @@ small{font-size:13px;opacity:.86;max-width:80ch}
 <div id="bar"><i></i></div><button id="go" disabled>Chargement…</button>
 <div class="touches clav"><span><kbd>Z Q S D</kbd>bouger, conduire</span><span><kbd>E</kbd>voiture, boutique, action</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>souris</kbd>regarder</span><span><kbd>C</kbd>carte</span><span><kbd>M</kbd>missions</span><span><kbd>H</kbd>klaxon</span><span><kbd>N</kbd>heure</span><span></span><span><kbd>R</kbd>remettre la voiture sur la route</span></div>
 <div class="touches doigt"><span><kbd>Rond à gauche</kbd>marcher, tourner</span><span><kbd>Glisser</kbd>regarder autour</span><span><kbd>Pédales</kbd>apparaissent en voiture</span><span><kbd>Bandeau du bas</kbd>entrer, monter, accepter</span></div>
-<small>Données : IGN (BD TOPO, BD ORTHO, LiDAR HD, cadastre) et panoramas Panoramax, producteur sig cavp, Licence Ouverte Etalab 2.0. © les contributeurs d’OpenStreetMap, ODbL. Certaines photos de lieux : Chabe01, Wikimedia Commons, CC BY-SA 4.0. Projet amateur sans lien avec Rockstar Games ni la commune. Les intérieurs sont de vraies photos libres d’autres commerces (auteurs cités en jeu). Façades redessinées, prix, personnages et missions sont inventés.</small></div>
-<canvas id="vue" tabindex="0"></canvas>
+<small>Données : IGN (BD TOPO, BD ORTHO, LiDAR HD, cadastre) et panoramas Panoramax, producteur sig cavp, Licence Ouverte Etalab 2.0. © les contributeurs d’OpenStreetMap, ODbL. Certaines photos de lieux : Chabe01, Wikimedia Commons, CC BY-SA 4.0. Projet amateur sans lien avec Rockstar Games ni la commune. Matières et meubles photoscannés : Poly Haven (CC0). Mouvements : captures de l’université Carnegie Mellon, mocap.cs.cmu.edu, NSF EIA-0196217. Façades, intérieurs, prix, personnages et missions sont inventés.</small></div>
+<div id="fondu"></div><canvas id="vue" tabindex="0"></canvas>
 <div id="hud" hidden>
 <div class="h" id="obj"></div><div class="h" id="haut"><div id="fric"></div><div id="etoiles"></div></div>
 <div class="h" id="vit"><div><i id="pv"></i></div><div><i id="pt"></i></div></div><button class="h" id="mini" aria-label="Ouvrir la carte"><canvas width="260" height="260"></canvas></button><div class="h" id="rue"></div><div class="h" id="kmh" hidden></div><button class="h" id="aide" hidden></button><div class="h" id="credit"></div><div class="h" id="gros" role="status"></div>
@@ -69,5 +69,5 @@ small{font-size:13px;opacity:.86;max-width:80ch}
 <div class="fen" id="shop" hidden><section></section></div>
 <div id="carte" hidden><div id="plan"><canvas aria-label="Carte du Plessis-Bouchard"></canvas><div id="zoom"><button id="zp" aria-label="Zoomer">+</button><button id="zm" aria-label="Dézoomer">−</button></div><div id="fiche" hidden></div></div>
 <aside><div id="onglets"><button data-t="missions">Missions</button><button data-t="lieux">Lieux</button><button data-t="boutiques">Boutiques</button><button data-t="vues">Vues 360°</button><button id="zf">Fermer</button></div><div id="liste"></div></aside></div>
-<script type="module" src="js/jeu.js"></script>
+<script type="module" src="js/jeu.js?v=a65ec054"></script>
 </body></html>

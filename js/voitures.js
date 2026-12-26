@@ -1,7 +1,7 @@
 // Voitures : catalogue (puissance, 0 à 100, vitesse maxi, masse, dimensions constructeur), carrosserie galbée et tôle déformable.
 // Formes génériques : aucune marque, calandre ou logo n'est copié.
 import * as T from 'three';
-import {W,hAt,canvas,rnd} from './monde.js';
+import {W,hAt,canvas,rnd} from './monde.js?v=a65ec054';
 // n nom, e énergie, ch puissance, s 0-100, v vitesse maxi km/h, kg masse, L l H dimensions, f silhouette, w fréquence dans la rue, €: tarif de location dans le jeu
 export const CAT={
  p208:{n:'Peugeot 208 Hybrid 145',e:'hybride',ch:145,s:8.1,v:210,kg:1200,L:4.06,l:1.75,H:1.43,f:'cit',w:10,p:40,sg:0},
@@ -136,7 +136,7 @@ export function corps(k,color){const G=geo(k),c=CAT[k],o=new T.Group();const m=b
  const pg=new T.PlaneGeometry(.52,.114);const pf=new T.Mesh(pg,plate()),pr=new T.Mesh(pg,pf.material);pf.position.set(0,.42,c.L/2+.016);pr.position.set(0,.5,-c.L/2-.014);pr.rotation.y=Math.PI;det.add(pf,pr);const bd=new T.Mesh(new T.PlaneGeometry(.42,.079),badge(k));bd.position.set(0,.66,-c.L/2-.012);bd.rotation.y=Math.PI;det.add(bd);
  const mi=[-1,1].map(s=>{const q=new T.Mesh(new T.SphereGeometry(.1,14,10).scale(.98,.62,.62),m.clone?new T.MeshStandardMaterial({color,roughness:.35,metalness:.3}):m);q.position.set(s*(c.l/2+.045),G.u.be+.07,G.u.co-.2);q.castShadow=true;det.add(q);return q});
  return{o,det,b,w,m,mi,pl:[pf,pr,bd],G,sp:0,own:0,wd:[0,0,0,0],flat:[0,0,0,0]}}
-export function roues(v,st){const G=v.G,x=CAT[v.k].l/2-.13;for(let i=0;i<4;i++){const f=i<2,s=i%2?1:-1;wE.set(v.sp,(s<0?Math.PI:0)+(f?-st*.5:0),0);wQ.setFromEuler(wE);if(s<0)wQ.setFromEuler(wE.set(-v.sp,Math.PI+(f?-st*.5:0),0));const cam=v.wd[i];if(cam){wM.makeRotationZ(s*cam*.45);wQ.premultiply(new T.Quaternion().setFromRotationMatrix(wM))}wM.compose(wP.set(s*(x-cam*.08),G.r-v.flat[i]*.055,(f?G.zf:G.zr)-(cam*.09)),wQ,wS.set(1,1-v.flat[i]*.09,1));v.w.setMatrixAt(i,wM)}v.w.instanceMatrix.needsUpdate=true}
+export function roues(v,st){const G=v.G,x=CAT[v.k].l/2-.13;for(let i=0;i<4;i++){const f=i<2,s=i%2?1:-1;wE.set(v.sp,(s<0?Math.PI:0)+(f?-st*.5:0),0);wQ.setFromEuler(wE);if(s<0)wQ.setFromEuler(wE.set(-v.sp,Math.PI+(f?-st*.5:0),0));const cam=v.wd[i];if(cam){wM.makeRotationZ(s*cam*.45);wQ.premultiply(new T.Quaternion().setFromRotationMatrix(wM))}wM.compose(wP.set(s*(x-cam*.08),G.r-v.flat[i]*.055+(v.su?v.su[i]:0),(f?G.zf:G.zr)-(cam*.09)),wQ,wS.set(1,1-v.flat[i]*.09,1));v.w.setMatrixAt(i,wM)}v.w.instanceMatrix.needsUpdate=true}
 // ---- choc : (px,pz) point local, (dx,dz) direction de poussée locale, v m/s
 export function choc(v,px,py,pz,dx,dz,sp){const c=CAT[v.k];if(!v.own){v.b.geometry=v.b.geometry.clone();v.own=1}const g=v.b.geometry,p=g.attributes.position,D=g.attributes.aD,a0=v.G.g.attributes.position;
  // les petites légères se plient plus que les grosses rigides ; énergie ~ v²

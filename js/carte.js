@@ -1,7 +1,7 @@
 // Grande carte (lieux nommés, missions, itinéraire) et étiquettes dans la ville
 import * as T from 'three';
-import {canvas,hAt} from './monde.js';
-import {und} from './monde.js';
+import {canvas,hAt} from './monde.js?v=a65ec054';
+import {und} from './monde.js?v=a65ec054';
 const $=q=>document.querySelector(q);
 export const court=n=>n.replace(' - Médiathèque Jean d\'Ormesson','').replace(' du Plessis-Bouchard','').replace(' Tiers Temps','').replace('Municipal ','').replace('Élémentaire','élémentaire').replace('Maternelle','maternelle');
 const KIND=[[/mairie/i,'Mairie','#24408e','M'],[/poste/i,'La Poste','#c79400','P'],[/église|chapelle/i,'Lieu de culte','#7a5a3a','†'],[/école|collège/i,'École','#c2561c','É'],[/gymnase|stade|sportif|tennis|équestre|terrain|plaine/i,'Sport et loisirs','#1f7a4d','S'],[/parc|square|place/i,'Place ou parc','#3c7d2a','V'],[/ehpad/i,'Résidence','#5b6b7a','R'],[/culturel/i,'Culture','#7b3f8c','C'],[/commercial/i,'Commerces','#1f66c9','B']];

@@ -1,6 +1,6 @@
 // Sols : terre, gravier, enrobé, trottoirs ; fissures, reprises, regards en fonte, flaques, traces de pneus et de pas ; gazon en brins calculé par la carte graphique
 import * as T from 'three';
-import {Mate,PETIT,VENT_GLSL} from './rendu.js';
+import {Mate,PETIT,ULTRA,VENT_GLSL} from './rendu.js';
 import {W,U,HX,HY,Z0} from './monde.js';
 import {tx,reel,img} from './matieres.js';
 import {hiver} from './place.js';
@@ -46,7 +46,7 @@ const UVB=()=>`vec2((P.x+${HX}.)/${2*HX}.,(P.y+${HY}.)/${2*HY}.)`;
 export function matSol(plan,petit,tBruit){plan.colorSpace=T.NoColorSpace;plan.wrapS=plan.wrapT=T.ClampToEdgeWrapping;TR.init();
  const u=W.uSol={tS:{value:plan},tG:{value:tBruit()},tH:{value:tx('herbe',1,petit?4:8)},tH2:{value:tx('herbe2',1,4)},tV:{value:tx('gravier',1,8)},tB:{value:tx('bitume',1,8)},tBo:{value:carteBois()},tLi:{value:tx('litiere',1,petit?4:12)},...TR.u,...(RE?reel(petit):{})};
  const m=new Mate({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=position.xz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tS,tH,tH2,tG,tV,tB,tBo,tLi;varying vec2 vS;'+LIB+HERBE).replace('#include <color_fragment>',`
+ s.fragmentShader='#define SANS_RAYON\n'+s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tS,tH,tH2,tG,tV,tB,tBo,tLi;varying vec2 vS;'+LIB+HERBE).replace('#include <color_fragment>',`
 {sgPx=max(length(dFdx(vS)),length(dFdy(vS)));vec3 q=texture2D(tS,vec2((vS.x+${HX}.)/${2*HX}.,(${HY}.-vS.y)/${2*HY}.)).rgb;float n1=texture2D(tG,vS*.031).r,n2=texture2D(tG,vS*.0057+.3).r,n3=texture2D(tG,vS*.23).r;
 vec3 h1=texture2D(tH,vS*.42).rgb,h2=texture2D(tH,vS.yx*.093+.37).rgb,h3=texture2D(tH2,vS*.31).rgb;float v=sgVert(q,n1,n3);vec3 he=sgHerbe(vS,h1,h2,h3,q.r,n2,n3);
 // sous-bois : litière de feuilles mortes, terre noire et mousse ; quelques feuilles seulement au pied des arbres isolés
@@ -60,7 +60,7 @@ he*=1.-${petit?'.10':'.30'}*(1.-smoothstep(7.,26.,length(vViewPosition)));
 vec3 ec=mix(he*.62,te*.80,smoothstep(.35,.85,tr.r+(n3-.5)*.5));he=mix(he,ec,smoothstep(.10,.55,tr.r));mi=mix(mi,mi*.70,tr.r*.8);mi=mix(mi,vec3(.018),tr.g*.5);
 float hh=dot(h1,vec3(.3,.6,.1));sgHt=mix(sgHt,hh*.05+hl*.055-tr.r*.018,v)-tr.r*.010*(1.-v);
 diffuseColor.rgb=mix(mi,he,v)*(1.-.42*q.g);sgRo=mix(.92-.10*lm,.86,v);
-${EAU('n1*.55+n3*.25+(1.-v)*.12+tr.r*.35+(.5-n2)*.35','.62')}}`);FIN(s)};m.customProgramCacheKey=()=>'sol8';return m}
+${EAU('n1*.55+n3*.25+(1.-v)*.12+tr.r*.35+(.5-n2)*.35','.62')}}`);FIN(s)};m.customProgramCacheKey=()=>'sol9';return m}
 // ---------- chaussée, reprises, trottoirs ; kind : 0 bas-côté, 1 chaussée, 2 marquage, 3 trottoir enrobé, 4 dalles
 export function matRue(tBruit){return(o,kind,bord)=>{const m=new Mate(o),L=kind==1;m.onBeforeCompile=s=>{Object.assign(s.uniforms,TR.u,RE&&kind!=2?reel(PETIT):{});s.uniforms.tG={value:tBruit()};s.uniforms.uH=U.hor;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vS;'+(L?'attribute vec2 la;varying vec2 vL;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvS=position.xz;'+(L?'vL=la;':''));s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG;uniform vec3 uH;varying vec2 vS;'+(L?'varying vec2 vL;':'')+LIB).replace('#include <color_fragment>',`
 #ifdef USE_COLOR
@@ -76,7 +76,7 @@ c*=.80+.42*n2;c*=1.-.13*exp(-pow((e-.74)/.27,2.))*step(3.5,vL.y);c*=1.-.09*exp(-
  float k=floor(lo/52.);float g=sgH(vec2(k,floor(vL.y*11.)+3.));if(g>.62&&vL.y>4.){float x0=(fract(g*31.)-.5)*(vL.y-1.8),d=max(abs(x-x0)-.30,abs(lo-(k+.5)*52.)-17.);float in_=smoothstep(sgPx,-sgPx,d);c=mix(c,t2*.72*(.85+.3*n1),in_*.9);float j=smoothstep(.013+sgPx,.004,abs(d))*min(1.,.03/max(sgPx,1e-4));c=mix(c,vec3(.017),j*.8);}}
 // fissures : faïençage dans les bandes de roulement, longues lézardes, certaines pontées au bitume
 {vec2 p=vS+vec2(n3-.5,n4-.5)*.16;float a=smoothstep(.60,.74,n1*.5+n2*.5+.10*exp(-pow((e-.6)/.5,2.)));if(a>0.&&sgPx<.05){vec2 pf=p*2.3+(vec2(texture2D(tG,vS*.9).r,texture2D(tG,vS*.9+.37).r)-.5)*.55;float f=sgFis(pf)/2.3;float w=.0022+.0030*n4;c*=1.-.50*a*smoothstep(.30,.62,n3*.6+n4*.4)*smoothstep(w+sgPx,w*.3,f)*min(1.,w*2.4/max(sgPx,1e-4));ht-=.004*a*smoothstep(.007,.0,f);}
- float a2=smoothstep(.44,.54,n2);if(sgPx<.12){float f=sgFis(vS*.21+vec2(n1,n2)*.55+n3*.03)/.21,w=.006;float po=step(.55,sgH(floor(vS*.07)));float W_=mix(w,.045,po),cv=smoothstep(W_+sgPx,W_*.6,f)*min(1.,W_*2./max(sgPx,1e-4))*a2;c=mix(c,vec3(.018),cv*mix(.75,.82,po));rg=mix(rg,.62,cv*po);ht-=.005*(1.-po)*smoothstep(.012,.0,f)*a2;}}
+ float a2=smoothstep(.44,.54,n2);if(sgPx<.12){float f=sgFis(vS*.21+vec2(n1,n2)*.55+n3*.03)/.21,w=.006;float po=step(.72,sgH(floor(vS*.07)));float W_=mix(w,.026,po),cv=smoothstep(W_+sgPx,W_*.6,f)*min(1.,W_*2./max(sgPx,1e-4))*a2;c=mix(c,vec3(.018),cv*mix(.75,.82,po));rg=mix(rg,.62,cv*po);ht-=.005*(1.-po)*smoothstep(.012,.0,f)*a2;}}
 // taches d'huile, salissures du caniveau
 {vec2 g=floor(vS/2.7),h=sgH2(g),p=(vS-(g+.25+.5*h)*2.7);float r=.08+.24*h.y,d=length(p+(n3-.5)*.12);c*=1.-.40*step(.72,h.x)*smoothstep(r,r*.35,d)*step(b,2.3);}
 c=mix(c*.55+vec3(.013,.011,.008),c,smoothstep(.0,.55,b+(n3-.5)*.34));
@@ -95,7 +95,7 @@ const f1=v=>`(${(+v).toFixed(5)})`;
 export function gazon(M,G,petit,OVALE){const w=2*HX,h=2*HY,V=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)V[j*w+i]=W.vert(i-HX+.5,j-HY+.5);const tE=new T.DataTexture(V,w,h,T.RedFormat,T.UnsignedByteType);tE.magFilter=T.LinearFilter;tE.minFilter=T.LinearFilter;tE.needsUpdate=true;const al=new Float32Array(321*257);const z0=50-Z0;for(let i=0;i<al.length;i++)al[i]=M.T[i]/100+z0;const tA=new T.DataTexture(al,321,257,T.RedFormat,T.FloatType);tA.needsUpdate=true;
  const rd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
  // [rayon début, rayon fin, côté de dalle, brins/m², rangs, largeur, hauteur]
- const LV=petit?[[0,4.6,1.5,430,1,1.5,1],[4.0,13,3,85,1,3.4,1.05]]:[[0,7.5,1.5,1250,2,1,1],[6.4,20,2.5,270,1,2.4,1.03],[18,46,5,46,1,6,1.12]];
+ const LV=petit?[[0,4.6,1.5,430,1,1.5,1],[4.0,13,3,85,1,3.4,1.05]]:ULTRA?[[0,10.5,1.5,1600,2,1,1],[9,30,2.5,380,1,2.2,1.03],[27,74,5,70,1,5.4,1.12]]:[[0,7.5,1.5,1250,2,1,1],[6.4,20,2.5,270,1,2.4,1.03],[18,46,5,46,1,6,1.12]];
  const O=[];LV.forEach(([r0,r1,c,de,ra,la,ha],k)=>{const n=Math.round(c*c*de),p=[],b=[],ix=[];for(let i=0;i<n;i++){const o=p.length/3,x=rd(i+k*.31),z=rd(i*1.7+.4+k),a=rd(i*2.3+.8),t=rd(i*3.1+.15);for(let q=0;q<ra;q++)for(const s of[-1,1]){p.push(s*(1-q/ra*.35),q/ra*.62,t);b.push(x,z,a)}p.push(0,1,t);b.push(x,z,a);for(let q=0;q<ra-1;q++){const u=o+q*2;ix.push(u,u+1,u+2,u+1,u+3,u+2)}const u=o+(ra-1)*2;ix.push(u,u+1,o+ra*2)}
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aB',new T.Float32BufferAttribute(b,3));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(p.length).fill(0).map((v,i)=>i%3==1?1:0),3));g.setIndex(ix);const cap=Math.ceil((2*r1/c+2)**2),aT=new T.InstancedBufferAttribute(new Float32Array(cap*2),2);aT.setUsage(T.DynamicDrawUsage);g.setAttribute('aT',aT);g.instanceCount=0;
   const m=new Mate({color:0xffffff,side:T.DoubleSide,...(petit?{}:{roughness:.62})});m.onBeforeCompile=s=>{Object.assign(s.uniforms,W.uSol,{tE:{value:tE},tA:{value:tA},uT:U.temps,uV:U.vent,uO:G.uO=G.uO||{value:new T.Vector3()},uS:U.sol,uSc:U.sc});
@@ -128,7 +128,7 @@ vC*=(.62+.80*aB.y)*mix(vec3(1.),vec3(1.10,1.02,.72),rn);if(aB.x*7.3-floor(aB.x*7
 // ---------- taillis et couvre-sol des bois : dalles de ronces, de lierre rampant et de feuilles soulevées, répétées autour de la caméra
 function sousbois(G,petit,tA,O){const rd=s=>{const x=Math.sin(s*91.7+47.3)*43758.5453;return x-Math.floor(x)};
  // [rayon début, rayon fin, côté, ronces, lierre, feuilles, gaulis, échelle]
- const LV=petit?[[0,22,3,3,3,0,1,1.25]]:[[0,17,3,5,8,5,2,1],[15,46,4,6,4,0,3,1.45]];
+ const LV=petit?[[0,22,3,3,3,0,1,1.25]]:ULTRA?[[0,26,3,7,11,7,3,1],[23,84,4,7,5,0,4,1.45]]:[[0,17,3,5,8,5,2,1],[15,46,4,6,4,0,3,1.45]];
  LV.forEach(([r0,r1,c,nr,nl,nf,ng,ec],k)=>{const p=[],n=[],u=[],b=[],ix=[];let id=0;
   // une carte : base, direction, travers, taille, cellule de l'atlas, normale
   const carte=(x,z,d,t,lo,la,ce,y0,nn)=>{const o=p.length/3,L=Math.hypot(...d),D=d.map(v=>v/L),q=[t[1]*D[2]-t[2]*D[1],t[2]*D[0]-t[0]*D[2],t[0]*D[1]-t[1]*D[0]],m=Math.hypot(...q)||1,K=q.map(v=>v/m),h=rd(id*3.3+k);for(const[a,v]of[[-.5,0],[.5,0],[.5,1],[-.5,1]]){p.push(K[0]*la*a+D[0]*lo*v,y0+K[1]*la*a+D[1]*lo*v,K[2]*la*a+D[2]*lo*v);n.push(...nn);u.push((ce%4+.004+(a+.5)*.992)/4,(2-(ce>>2)+.004+v*.992)/3);b.push(x,z,h)}ix.push(o,o+1,o+2,o,o+2,o+3)};

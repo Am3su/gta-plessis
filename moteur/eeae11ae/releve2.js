@@ -38,7 +38,7 @@ export function voieVerte(M,G,petit,{obj,tube}){const S0=5,g=new Map(),pour=(x,y
  // végétation : deux tronçons indépendants pour n'afficher que le nécessaire
  const tr=[[0,82],[82,LG]];for(const[a,b]of tr){const V=plantes(petit),c=en((a+b)/2),dans=s=>s>=a&&s<b,VS=T1(.36,.52,.30),VT=T1(.50,.74,.46);
   const bande=(s0,s1,f)=>{for(let s=Math.max(a,s0);s<Math.min(b,s1);s+=6){const p=en(s,D-.1),q=en(Math.min(s+6,s1,b),D-.1);f(p,q,[-p[3],p[2]])}};
-  bande(83,102,(p,q,n)=>V.paroi(p[0],p[1],q[0],q[1],2.25,n,7,VS,46,.30,.40));bande(106,141,(p,q,n)=>{V.paroi(p[0],p[1],q[0],q[1],3.1,n,6,VT,44,.55,.62)});bande(141,LG-8,(p,q,n)=>V.paroi(p[0]-n[0]*.3,p[1]-n[1]*.3,q[0]-n[0]*.3,q[1]-n[1]*.3,2.5,n,7,VS,26,.4,.42));
+  bande(83,102,(p,q,n)=>V.paroi(p[0],p[1],q[0],q[1],2.25,n,8,T1(1.15,1.15,1.05),24,.34,.66));bande(106,141,(p,q,n)=>{V.paroi(p[0],p[1],q[0],q[1],3.1,n,6,T1(1.02,1.15,.86),44,.55,.62)});bande(141,LG-8,(p,q,n)=>V.paroi(p[0]-n[0]*.3,p[1]-n[1]*.3,q[0]-n[0]*.3,q[1]-n[1]*.3,2.5,n,8,T1(1.1,1.12,1.0),13,.4,.62));
   // lisière : lierre et feuilles mortes au ras de l'enrobé, là où passe la bande herbeuse
   for(let i=0;i<(petit?60:230);i++){const s=6+rnd(i*.67)*(LG-14);if(!dans(s))continue;const cote=rnd(i*1.9)<.72?-1:1,[x,y]=en(s,cote*(1.55+rnd(i*.39)*(cote<0?1.3:.55))),h=hAt(x,-y)+.055,w=rnd(i*.83)*6.28,lg=.55+.5*rnd(i*.21);V.carte(x,h,-y,[Math.cos(w),.02,Math.sin(w)],[0,1,0],lg,lg,10,T1(.40,.38,.36),[x,h-1,-y])}
   for(let i=0;i<(petit?16:70);i++){const s=6+rnd(i*.47)*(LG-14);if(!dans(s))continue;const[x,y]=en(s,(rnd(i*.59)-.5)*2.9),h=hAt(x,-y)+.082,w=rnd(i*.83)*6.28,lg=.34+.22*rnd(i*.21);V.carte(x,h,-y,[Math.cos(w),.005,Math.sin(w)],[0,1,0],lg,lg,10,T1(.30,.28,.27),[x,h-1,-y])}

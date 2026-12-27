@@ -19,3 +19,6 @@ if(uA>.5){vec3 pw=cameraPosition-vViewPosition*mat3(viewMatrix),rw=inverseTransf
 `;
 export const RELIEF=`vec3 relief(vec3 e,vec3 n,vec3 m,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,n),b=cross(n,q0);vec3 t=a*s0.x+b*s1.x,c=a*s0.y+b*s1.y;float d=max(dot(t,t),dot(c,c));float k=d==0.?0.:inversesqrt(d);return normalize(t*m.x*k+c*m.y*k+n*m.z);}
 `;
+
+// matières relevées sur place (photos de repérage) : 0 enrobé, 1 béton de galets, 2 et 3 crépis ; couleur rapportée à la teinte du support, pente et hauteur
+let RL=null;export function reel(petit){return RL=RL||{tRe:{value:couches('reel_d',4,1024,0,petit?6:12)},tRn:{value:couches('reel_n',4,1024,0,petit?4:8)}}}

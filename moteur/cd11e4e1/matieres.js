@@ -1,8 +1,8 @@
 // Matières photographiées (Poly Haven, CC0) : images, piles de couches et relief
 import * as T from 'three';
 import {image} from './monde.js';
-const IM={};
-export const charge=(l,cb,d='mat/')=>Promise.all(l.map(async n=>{IM[n]=await image(d+n+'.webp',cb)}));
+const IM={},VH={"mat/floor_stone_d":"c595ef","mat/toits_d":"a087e0","mat/ecorces_n":"1614a4","mat/floor_oak_n":"108de3","mat/toits_n":"a84b89","mat/dalle":"1eac34","mat/reel_d":"05571b","mat/fabric_linen_d":"a22bc4","mat/floor_carpet_wool_d":"5083a8","mat/ecorces_d":"422119","mat/floor_tile_n":"79c2dd","mat/herbe2":"ae5236","mat/murs_d":"323597","mat/murs_n":"4d5927","mat/litiere":"962698","mat/bitume":"b1c975","mat/herbe":"5cb25b","mat/gravier":"0deeff","mat/wall_brick_white_d":"44cfbe","mat/floor_stone_n":"548413","mat/carreau_n":"d0a653","mat/wall_brick_white_n":"57d6ed","mat/reel_n":"60365e","mat/floor_oak_d":"aed691","mat/wall_concrete_n":"b8056f","mat/wall_walnut_n":"f5617d","mat/carreau_d":"3a3b97","mat/fabric_linen_n":"ae73a4","mat/floor_tile_d":"afb47b","mat/beton_d":"148d19","mat/wall_oak_n":"0fe6a9","mat/floor_carpet_wool_n":"5bc962","mat/floor_oak_herringbone_n":"ddf124","mat/beton_n":"d6c59b","mat/granit":"faf8f1","mat/wall_walnut_d":"30b3ab","mat/bitume_n":"363e33","mat/dalle_n":"222799","mat/wall_oak_d":"3d0147","mat/floor_oak_herringbone_d":"c4e585","mat/wall_concrete_d":"59c9b2","obj/feuilles_h_s":"2b15c0","obj/feuilles_h":"bcb083","obj/feuilles":"2b64ce","obj/feuilles_s":"3ec3ac","obj/haie":"dc4db0","obj/frange":"2da1ed","img/bois":"521381"};
+export const charge=(l,cb,d='mat/')=>Promise.all(l.map(async n=>{IM[n]=await image(d+n+'.webp'+(VH[d+n]?'?'+VH[d+n]:''),cb)}));
 export const img=n=>IM[n];
 export function tx(n,srgb=1,an=8,rep=1){const t=new T.Texture(IM[n]);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=an;t.needsUpdate=true;return t}
 // image verticale de k couches → texture en couches (v vers le haut)

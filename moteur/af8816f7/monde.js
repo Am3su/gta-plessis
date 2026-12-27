@@ -56,7 +56,7 @@ function rues(M,G,petit,mt){const blanc3=new T.Color(1,1,1);
  const fins=[];
  const an=petit?6:12,rel=n=>petit?{}:{normalMap:tx(n,0,8),normalScale:new T.Vector2(.9,.9)};
  // chaussée : enrobé photographié, bandes de roulement, bords encrassés, reprises
- const sols=matRue(tBruit);
+ const sols=W.matRue=matRue(tBruit);
  const pol=f=>({depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-f,polygonOffsetUnits:-f*2});const tb=tx('bitume',1,an);
  const mats=[sols({color:0xd8d4cc,map:tb,...pol(2)},0),sols({map:tb,...rel('bitume_n'),...pol(3)},1),sols({color:0xf1f0ea,transparent:true,...pol(4)},2)],mB=sols({vertexColors:true,color:0xe6e1d8,map:tx('dalle',1,an),...rel('dalle_n'),side:T.DoubleSide},4),mE=sols({vertexColors:true,color:0xffffff,map:tb,...rel('bitume_n'),side:T.DoubleSide},3),mK=sols({color:0xf2efe8,map:tx('granit',1,4)},0,1);const gs=W.tiles.map(()=>[new Geo(),new Geo(),new Geo(),new Geo(),new Geo(),new Geo(),new Geo()]);
  M.r.forEach((r,ri)=>{const l=und(r[0]).map(p=>[p[0],-p[1]]);const foot=/Sentier|Escalier|Chemin/.test(r[1]);if(l.length<2)return;const m=l[l.length>>1];if(Math.abs(m[0])>HX-6||Math.abs(m[1])>HY-6)return;const w=(r[2]||(/empierr/.test(r[1])?3.5:4.5))+.7;const R={l,w,name:r[5],imp:r[6],one:r[4],foot,nat:r[1],bt:M.bt[ri]};W.roads.push(R);

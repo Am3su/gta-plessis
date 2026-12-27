@@ -6,7 +6,8 @@ import {OUV} from './facades.js';
 import {img,tx} from './matieres.js';
 import {Pan as Pan3} from './bati.js';
 import {communal,decorCentre} from './releve.js';
-export const MON={4949:eglise,6069:mairie};
+import {gymnase,voieVerte,parvis} from './releve2.js';
+export const MON={4949:eglise,6069:mairie,7092:(em,t)=>gymnase(em,t)};
 // repère local : origine, axe u, axe v (à gauche de u) ; tout se construit en (u, v, hauteur)
 export function repere(ox,oy,ux,uy,base){const vx=-uy,vy=ux;return{at:(u,v)=>[ox+ux*u+vx*v,oy+uy*u+vy*v],ux,uy,vx,vy,base}}
 export function outils(R,t){const{at,ux,uy,vx,vy,base}=R;
@@ -121,5 +122,5 @@ export function place(M,G,petit,{obj,tube,mur}){esplanade(M,G,petit,{obj,tube});
   const te=canvas(192,128,(c,w,h)=>{dr[i].forEach((k,j)=>{c.fillStyle=`rgb(${k})`;c.fillRect(j*w/3,0,w/3+1,h)});if(i==2){c.fillStyle='#f5d020';for(let j=0;j<12;j++){const a=j/12*6.283;c.beginPath();c.arc(w/2+Math.cos(a)*36,h/2+Math.sin(a)*36,6,0,7);c.fill()}}if(i==0){c.fillStyle='#3c6eaa';c.font='600 20px Arial';c.textAlign='center';c.fillText('Le Plessis',w/2,h*.45)}});const go=new T.PlaneGeometry(1.8,1.2,14,4).translate(.9,0,0);const f=new T.Mesh(go,new Mate({map:te,side:T.DoubleSide}));f.position.set(x,g+6.45,-y);f.castShadow=true;f.userData.p=go.attributes.position.array.slice();G.add(f);W.mats.push(f)});
  // calvaire de pierre
  if(ok(108.6,-159.4,.6)){const x=108.6,y=-159.4,g=hAt(x,-y),PI=col(222,214,198);obj(tileOf(x,y),{t:'calvaire',x,z:-y,y:g,h:5.4,r:.45,m:2500,seuil:99},G2=>{G2.bloc(x,g-.2,-y,.9,.43,1.0,1.0,.42,PI);G2.bloc(x,g+.2,-y,.9,.43,.72,.72,.22,PI);G2.bloc(x,g+.42,-y,.9,.43,.42,.42,.95,PI);G2.bloc(x,g+1.35,-y,.9,.43,.5,.5,.12,PI);tube(G2,x,g+1.45,-y,.16,.12,2.7,PI);G2.bloc(x,g+4.1,-y,.9,.43,.20,.20,.14,PI);G2.bloc(x,g+4.24,-y,.9,.43,.07,.07,1.15,PI);G2.bloc(x,g+4.85,-y,.9,.43,.38,.07,.14,PI)})}
- decorCentre(M,G,petit,{obj,tube})}
+ decorCentre(M,G,petit,{obj,tube});voieVerte(M,G,petit,{obj,tube});parvis(M,G,petit,{obj,tube})}
 export function drapeaux(t){for(const f of W.mats||[]){const a=f.geometry.attributes.position,b=f.userData.p,v=.55+.45*Math.sin(t*.31+f.position.x);for(let i=0;i<a.count;i++){const x=b[i*3],y=b[i*3+1],k=x/1.8;a.array[i*3]=x*(.80+.18*v);a.array[i*3+1]=y-(1-v)*k*k*.55+Math.sin(x*3-t*5)*.03*k;a.array[i*3+2]=Math.sin(x*3.4-t*(4+3*v)+y*.8)*.22*k*(.4+v)}a.needsUpdate=true;f.geometry.computeVertexNormals();f.rotation.y=-.5+.18*Math.sin(t*.13)}}

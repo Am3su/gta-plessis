@@ -5,7 +5,8 @@ import {W,hAt,rnd,col,tileOf,ajoute,inP,pied} from './monde.js';
 import {tx} from './matieres.js';
 import {repere,outils,nappe,pavage} from './monuments.js';
 import {Pan} from './bati.js';
-import {MASSIFS,CHAUSSEE,le,D,saisonNoel,hiver} from './place.js';
+import {MASSIFS,CHAUSSEE,le,D,saisonNoel} from './place.js';
+import {plantes,T1} from './plantes.js';
 // ---------- bâtiment communal à panneaux bruns : bandeaux de béton blanc, poteaux ronds, verrières ; u = mètres depuis l'angle sud, v < 0 vers l'allée
 const BE=[240,238,231],BR=[92,68,64],BG=[200,192,182],NU=[30,35,46];
 export function communal(t){const b0=hAt(90,218)+.12,R=repere(77.3,-230.5,.5597,.8287,b0),{mur,bloc,pan}=outils(R,t),B=col(...BE),Br=col(...BR),Bg=col(...BG),Nu=col(...NU),Gr=col(98,106,114),Ve=col(140,170,154),Pl=col(204,198,182);
@@ -59,12 +60,7 @@ export function decorCentre(M,G,petit,{obj,tube}){const k=tileOf(95,-175),k2=til
  // jardinière basse devant l'église : muret arrondi à couronnement de pierre
  const JA=[97.0,-155.8,.88,.475,4.1,2.0],E=[],n=petit?20:44;for(let i=0;i<n;i++){const a=i/n*6.2832,c=Math.cos(a),s=Math.sin(a),u=Math.sign(c)*Math.abs(c)**.7*JA[4],v=Math.sign(s)*Math.abs(s)**.7*JA[5];E.push([JA[0]+u*JA[2]-v*JA[3],JA[1]+u*JA[3]+v*JA[2]])}
  const hj=hAt(JA[0],-JA[1]);obj(k,{t:'jardiniere',x:JA[0],z:-JA[1],y:hj,h:.55,hx:JA[4]*.96,hz:JA[5]*.94,dx:JA[2],dz:-JA[3],m:1e6,seuil:999},q=>{for(let i=0;i<n;i++){const a=E[i],b=E[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/l,v=(b[1]-a[1])/l;q.bloc((a[0]+b[0])/2,hj-.4,-(a[1]+b[1])/2,u,-v,l/2+.02,.11,.82,col(226,216,196));q.bloc((a[0]+b[0])/2,hj+.42,-(a[1]+b[1])/2,u,-v,l/2+.03,.17,.075,col(206,198,176))}const o=q.p.length/3;for(const[x,y]of E)q.v(x,hj+.40,-y,0,1,0,col(82,64,48),.5,.5);for(let i=1;i<n-1;i++)q.i.push(o,o+i,o+i+1,o,o+i+1,o+i)});
- // ---- plantations : cartes de feuillage, longues feuilles et tiges fines
- const f=new Pan(),br=new Pan(),cel=(c,u,v)=>[(c%4+.004+u*.992)/4,(1-(c>>2)+.004+v*.992)/2];
- const carte=(x,y,z,d,s,lg,la,c,K,ce)=>{const L=Math.hypot(...d);d=d.map(v=>v/L);let k=[s[1]*d[2]-s[2]*d[1],s[2]*d[0]-s[0]*d[2],s[0]*d[1]-s[1]*d[0]];const m=Math.hypot(...k)||1;k=k.map(v=>v/m);const nn=[x-ce[0],(y-ce[1])*1.2+.25,z-ce[2]],q=Math.hypot(...nn)||1;const i=[[-.5,0],[.5,0],[.5,1],[-.5,1]].map(([u,v])=>f.v(x+k[0]*la*u+d[0]*lg*v,y+k[1]*la*u+d[1]*lg*v,z+k[2]*la*u+d[2]*lg*v,nn[0]/q,nn[1]/q,nn[2]/q,K,...cel(c,u+.5,v)));f.q(...i)};
- const T1=(r,v,b)=>new T.Color(r,v,b);
- const buisson=(x,y,R,H,c,K,n,s=1)=>{const g0=hAt(x,-y)+.08,ce=[x,g0+H*.35,-y];if(petit)n=n*.4|0;for(let i=0;i<n;i++){const a=rnd(x+i*.37)*6.2832,e=Math.acos(1-1.0*rnd(y+i*.73)),r=.35+.62*rnd(i*.19+x),o=[Math.sin(e)*Math.cos(a),Math.cos(e),Math.sin(e)*Math.sin(a)],k=.62+.5*r*(.6+.4*o[1])+.18*(rnd(i*.51)-.5),d=[o[0]+.7*(rnd(i*.23+1)-.5),o[1]*.8+.35,o[2]+.7*(rnd(i*.29+2)-.5)],lg=(.34+.22*rnd(i*.47))*s;carte(x+o[0]*R*r-d[0]*lg*.4,g0+o[1]*H*r*.92-lg*.2,-y+o[2]*R*r-d[2]*lg*.4,d,[rnd(i)-.5,rnd(i+.3)-.5,rnd(i+.6)-.5],lg,lg*.95,c,K.clone().multiplyScalar(k*.5),ce)}};
- const lame=(p,x,y,z,a,e,L,w,K,K2,to=.5)=>{const u=[Math.cos(a),Math.sin(a)],s=[-u[1]*w,u[0]*w],n=4;let o=-1;for(let i=0;i<=n;i++){const t=i/n,r=L*t*Math.cos(e)+L*to*t*t*.35,h=L*t*Math.sin(e)-L*to*t*t*.42,k=1-t*.94,c=K.clone().lerp(K2,t),j=p.v(x+u[0]*r+s[0]*k,y+h,z+u[1]*r+s[1]*k,u[0]*.4,.8,u[1]*.4,c,.5,.5);p.v(x+u[0]*r-s[0]*k,y+h,z+u[1]*r-s[1]*k,u[0]*.4,.8,u[1]*.4,c,.5,.5);if(o>=0)p.q(o,o+1,j+1,j);o=j}};
+ const{f,br,buisson,lame,poser}=plantes(petit);
  // ronce décorative à tiges blanches : le grand nuage rosé du massif
  const m0=(s,o)=>[91.7+(rnd(s)-.5)*0-o,-228+s];const ti=petit?900:4200;for(let i=0;i<ti;i++){const s=rnd(i*.731)*12.5,y=-227.6+s,bx=y<-218?91.3:91.3+(y+218)*.24,o=.5+rnd(i*.417)*2.5*(.55+.45*Math.sin(s/12.5*Math.PI)),x=bx-o,h=hAt(x,-y)+.08,v=rnd(i*.29),K=T1(.50+.16*v,.42+.15*v,.42+.15*v),L=(.75+.95*rnd(i*.53))*(.62+.48*Math.sin(s/12.5*Math.PI));lame(br,x,h,-y,rnd(i*.91)*6.28,1.12+.40*rnd(i*.13),L,.0042+.0022*v,K.clone().multiplyScalar(.75),K,.42)}
  // couvre-sol, arbustes persistants et roussis relevés dans le massif
@@ -75,8 +71,8 @@ export function decorCentre(M,G,petit,{obj,tube}){const k=tileOf(95,-175),k2=til
  const pj=(u,v)=>[JA[0]+u*JA[2]-v*JA[3],JA[1]+u*JA[3]+v*JA[2]];const VE=T1(.10,.17,.05),VJ=T1(.33,.36,.13),PA=T1(.42,.36,.22);for(const[u,v,R,q]of[[-.6,0,1.05,0],[1.9,.3,.95,0],[-2.6,-.2,.7,1],[.8,-.9,.6,1],[3.1,-.3,.6,1],[-1.7,.9,.55,1]]){const[x,y]=pj(u,v),N=petit?26:q?110:80;for(let i=0;i<N;i++)lame(br,x+(rnd(i+u)-.5)*.3,hj+.38,-y+(rnd(i+v+.5)-.5)*.3,rnd(i*.77+u)*6.28,.75+.70*rnd(i*.33),R*(.7+.5*rnd(i*.21)),q?.006:.021,q?PA:VE,q?VJ:T1(.20,.30,.08),q?.9:.55)}
  {const[x,y]=pj(1.0,.8),h=hj+.38,K=col(96,66,54);for(let i=0;i<(petit?60:260);i++)lame(br,x+(rnd(i)-.5)*.5,h,-y+(rnd(i+.5)-.5)*.5,rnd(i*.7)*6.28,.95+.5*rnd(i*.3),.8+.7*rnd(i*.9),.006,K,K,.15)}
  for(const[u,v,c]of[[-3.3,0,[.62,.86,.40]],[-2.2,-1.1,[.72,.90,.45]],[0,-1.3,[.60,.74,.50]],[2.4,-1.1,[.62,.40,.40]],[3.4,.4,[.70,.86,.44]]]){const[x,y]=pj(u,v);buisson(x,y,.55,.42,7,T1(...c),52,.5)}
- const mf=new Mate({color:new T.Color(2,2,2),map:tx('feuilles'+(hiver?'_h':'')+(petit?'_s':''),1,petit?2:4),alphaTest:.42,side:T.DoubleSide,vertexColors:true,alphaToCoverage:true});const a=f.mesh(mf),mb=new Mate({vertexColors:true,side:T.DoubleSide}),b=br.mesh(mb),c=g.mesh(W.mD);for(const o of[a,b,c])if(o){o.receiveShadow=true;o.castShadow=o!=c;ajoute(o==c?k:k2,o,o==c?420:260)}
- noel(M,G,petit,{obj,tube,buisson,carte})}
+ const c=g.mesh(W.mD);if(c){c.receiveShadow=true;ajoute(k,c,420)}poser(k2);
+ noel(M,G,petit,{obj,tube})}
 // ---------- décor de Noël, présent seulement en décembre et début janvier, comme sur la place
 function noel(M,G,petit,{obj,tube}){if(!saisonNoel())return;const k=tileOf(95,-175);
  // ganivelle de châtaignier : lattes fendues reliées par deux fils

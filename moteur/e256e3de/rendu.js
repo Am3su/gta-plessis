@@ -63,6 +63,12 @@ float ombreFine(sampler2D m,float bias,vec3 p){p.z+=bias;if(p.z>1.)return 1.;vec
 #endif
 `}}
 // matière mate : éclairage physique complet sur ordinateur, version légère sur téléphone
+// image réduite au chargement (mémoire du téléphone), déjà retournée pour la carte graphique
+export async function texReduite(u,W,H){const b=await(await fetch(u)).blob();try{const i=await createImageBitmap(b,{resizeWidth:W,resizeHeight:H,resizeQuality:'high',imageOrientation:'flipY',premultiplyAlpha:'none'});const t=new T.Texture(i);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;setTimeout(()=>i.close?.(),1500)};return t}catch(e){return new T.TextureLoader().loadAsync(u)}}
+// véhicules proches : textures en pleine définition, rendues à la mémoire quand on s'éloigne
+const FIN=new Map();let finT=0;
+export function affine(cle,ts,urls,max=5){const t=performance.now();const f0=FIN.get(cle);if(f0){f0.vu=t;return}if(!CINE||t-finT<650)return;finT=t;const f={vu:t,ts,p:ts.map(x=>x.image)};FIN.set(cle,f);Promise.all(urls.map(async u=>{const im=new Image();im.src=u;await im.decode();return im})).then(I=>{I.forEach((im,i)=>{ts[i].dispose();ts[i].image=im;ts[i].needsUpdate=true})}).catch(()=>{});
+ if(FIN.size>max){const v=[...FIN].filter(e=>e[0]!=cle).sort((a,b)=>a[1].vu-b[1].vu)[0];if(v&&t-v[1].vu>2500){v[1].ts.forEach((x,i)=>{x.dispose();x.image=v[1].p[i];x.needsUpdate=true});FIN.delete(v[0])}}}
 export const Mate=PETIT?T.MeshLambertMaterial:T.MeshStandardMaterial;
 export const VENT_GLSL=`float rafale(vec2 p,float t){return clamp(.42+.36*sin(p.x*.045+p.y*.031-t*.85)*sin(p.x*.019-p.y*.034+t*.41+1.7)+.30*sin(p.x*.11-p.y*.07-t*1.9+2.),0.,1.);}`;
 // ---------- reflets et lumière d'ambiance pris sur place : la rue autour du joueur éclaire et se reflète dans les objets

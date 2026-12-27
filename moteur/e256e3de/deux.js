@@ -3,6 +3,9 @@
 import * as T from 'three';
 import {MD} from './deux_meta.js';
 import {LUM} from './voitures.js';
+import {U} from './monde.js';
+import {REFLET,VERNIS} from './matieres.js';
+import {CINE,affine} from './rendu.js';
 // m maillage ; selle [y,z], repose-pieds [x,y,z], poignées [x,y,z], inclinaison du buste
 export const DEUX={
  velo:{m:'hollandais',n:'Vélo hollandais',e:'à la force des jambes',ch:.4,v:25,kg:19,w:0,p:4,g:'velo',am:1.4,siege:[.925,-.31],pied:null,main:[.235,1.083,.115],buste:.02},
@@ -35,10 +38,10 @@ const M={};const mt=(k,o)=>M[k]=M[k]||new T.MeshStandardMaterial(o);const PN=()=
 
 // ---------- matière : peinture au choix là où le modèle est peint, usure et poussière, creux assombris, feux
 const PIX=(()=>{const f=(a,s)=>{const t=new T.DataTexture(new Uint8Array(a),1,1);if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};return[f([90,90,92,255],1),f([0,150,60,255]),f([128,128,255,255])]})();
-function matiere(k,color,fx){const m=new T.MeshPhysicalMaterial({color:0xffffff,map:PIX[0],roughnessMap:PIX[1],metalnessMap:PIX[1],normalMap:PIX[2],roughness:1,metalness:1,clearcoat:1,clearcoatRoughness:.05,alphaTest:.34,side:T.DoubleSide,envMapIntensity:1.1});m.teinte=new T.Color(color);m.U={uTe:{value:m.teinte},uL:LUM,uFx:{value:fx},uSa:{value:.12+.6*Math.random()}};const f=()=>{const t=MO[k].t;m.map=t[0];m.roughnessMap=m.metalnessMap=t[1];m.normalMap=t[2]};MO[k]?.ok?f():(charge(k).catch(()=>{}),MO[k]?.att.push(f));
- m.customProgramCacheKey=()=>'deux2';m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aX;varying vec2 vX;varying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvX=aX;vO=(modelMatrix*vec4(position,1.)).xyz-(modelMatrix*vec4(0.,0.,0.,1.)).xyz;');
+function matiere(k,color,fx){const m=new T.MeshPhysicalMaterial({color:0xffffff,map:PIX[0],roughnessMap:PIX[1],metalnessMap:PIX[1],normalMap:PIX[2],roughness:1,metalness:1,clearcoat:1,clearcoatRoughness:.05,alphaTest:.34,side:T.DoubleSide,envMapIntensity:1.1});m.teinte=new T.Color(color);m.U={uQ:U.cube,uA:U.aCube,uSo:U.so,uTe:{value:m.teinte},uL:LUM,uFx:{value:fx},uSa:{value:.08+.40*Math.random()}};const f=()=>{const t=MO[k].t;m.map=t[0];m.roughnessMap=m.metalnessMap=t[1];m.normalMap=t[2]};MO[k]?.ok?f():(charge(k).catch(()=>{}),MO[k]?.att.push(f));
+ m.customProgramCacheKey=()=>'deux3';m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aX;varying vec2 vX;varying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvX=aX;vO=(modelMatrix*vec4(position,1.)).xyz-(modelMatrix*vec4(0.,0.,0.,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vX;varying vec3 vO;uniform vec3 uTe,uL;uniform vec4 uFx;uniform float uSa;float dPt=0.,dSa=0.;
+${REFLET}varying vec2 vX;varying vec3 vO;uniform vec3 uTe,uL;uniform vec4 uFx;uniform float uSa;float dPt=0.,dSa=0.;
 float d2h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float d2n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(d2h(i),d2h(i+vec3(1,0,0)),f.x),mix(d2h(i+vec3(0,1,0)),d2h(i+vec3(1,1,0)),f.x),f.y),mix(mix(d2h(i+vec3(0,0,1)),d2h(i+vec3(1,0,1)),f.x),mix(d2h(i+vec3(0,1,1)),d2h(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
   .replace('#include <map_fragment>',`#include <map_fragment>
@@ -46,7 +49,7 @@ float d2n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,clamp(roughnessFactor,.24,.5),dPt);roughnessFactor=clamp(mix(roughnessFactor,.88,dSa),.05,1.);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,min(metalnessFactor,.22),dPt)*(1.-dSa*.8);')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(vX.x>.5&&vX.x<1.5)totalEmissiveRadiance+=(diffuseColor.rgb+.12)*vec3(1.,.95,.86)*(.05+uFx.x*(.42+uL.x*1.1));else if(vX.x>1.5&&vX.x<2.5)totalEmissiveRadiance+=vec3(.9,.03,.02)*(.02+uFx.x*(.05+uL.y*.5)+uFx.y*.9);`)
-  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=dPt*(1.-dSa);').replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(.42,1.,vX.y);reflectedLight.indirectSpecular*=mix(.45,1.,vX.y);')};return m}
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=dPt*(1.-dSa);material.clearcoatF0=vec3(.06);').replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n'+VERNIS('1.4')).replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(.42,1.,vX.y);reflectedLight.indirectSpecular*=mix(.45,1.,vX.y);')};return m}
 const VE=()=>mt('pare',{color:0x2a3338,roughness:.04,metalness:.1,transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false});
 // ---------- trottinette
 let GT=null;function trottinette(){if(GT)return GT;const F={},A={},add=(o,m,...g)=>{(o[m]=o[m]||[]).push(...g)};const r=.108;const roue=()=>{const w={};add(w,'pneu',new T.TorusGeometry(r-.024,.024,14,44).rotateY(Math.PI/2));add(w,'noir',cyl([-.022,0,0],[.022,0,0],r-.036,r-.036,36));add(w,'alu',cyl([-.034,0,0],[.034,0,0],.022,.022,20),cyl([.026,0,0],[.030,0,0],.055,.055,32));return w};
@@ -64,7 +67,7 @@ export function creeDeux(k,color){const c=DEUX[k];const o=new T.Group(),pen=new 
  me('ca',pen);const[y0,z0,y1,z1]=D.axe,inc=-Math.atan2(z1-z0,y0-y1),piv=new T.Group(),av=new T.Group(),inn=new T.Group(),bas=new T.Group();piv.position.set(0,y0,z0);piv.rotation.x=inc;inn.rotation.x=-inc;bas.position.set(0,-y0,-z0);piv.add(av);av.add(inn);inn.add(bas);pen.add(piv);me('av',bas);const rf=new T.Group(),ra=new T.Group();rf.position.set(0,D.yf,D.zf);ra.position.set(0,D.yr,D.zr);bas.add(rf);pen.add(ra);me('rf',rf);me('rr',ra);
  let pe=null,pg,pd,s0=1;if(D.pe){pe=new T.Group();pe.position.set(...D.pe);pen.add(pe);me('pe',pe);pg=me('pg',pen);pd=me('pd',pen);s0=D.pg[2]<D.pe[2]?Math.PI:0}
  const v={o,pen,av,rf,ra,m,fx,G:{r:D.r,zf:D.zf,zr:D.zr},det:new T.Group(),w:{dispose(){}},b:{geometry:{dispose(){}}},mi:[],pl:[],sp:0,own:0,wd:[0,0,0,0],flat:[0,0,0,0],deux:1,k,niv:0,
-  nivo(p){const n=p>=1?0:p>0?1:2;if(n!=v.niv||!v.pret){v.niv=n;pose()}},
+  nivo(p){if(CINE&&p>=1&&MO[c.m]?.ok)affine('d'+c.m,[MO[c.m].t[0],MO[c.m].t[2]],[`deux/${c.m}_d.webp`,`deux/${c.m}_n.webp`]);const n=p>=1?0:p>0?1:2;if(n!=v.niv||!v.pret){v.niv=n;pose()}},
   // pédalier : u est la phase du pied gauche, en tours
   tourne(u){if(!pe)return;const a=6.2832*u;pe.rotation.x=a+s0;for(const[q,h,i]of[[pg,D.pg,0],[pd,D.pd,Math.PI]]){const r=D.rp;q.position.set(h[0],D.pe[1]-r*Math.sin(a+i),D.pe[2]+r*Math.cos(a+i));q.rotation.x=.10*Math.sin(a+i)}}};
  const pose=()=>{const M=MO[c.m];if(!M?.ok)return;v.pret=1;for(const[n,q]of L){const g=M.g[n];q.geometry=g?g[Math.min(v.niv,g.length-1)]:VIDE}if(!v.vf){v.vf=1;for(const[n,par]of[['cav',pen],['avv',bas]])if(M.g[n]){const q=me(n,par,VE());q.geometry=M.g[n][0]}}};v.tourne(0);const M=MO[c.m];M?.ok?pose():(charge(c.m).catch(()=>{}),MO[c.m]?.att.push(pose));return v}

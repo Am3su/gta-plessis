@@ -4,7 +4,7 @@ import {matSol,matRue} from './sols.js';
 import {Mate,PETIT,VENT_GLSL} from './rendu.js';
 import {tx,RELIEF} from './matieres.js';
 export const HX=1280,HY=1024,TS=256,Z0=60;
-export const U={cube:{value:null},aCube:{value:0},vent:{value:1},nuit:{value:0},hor:{value:new T.Color(.7,.78,.85)},zen:{value:new T.Color(.25,.45,.75)},temps:{value:0},oeil:{value:new T.Vector3()},sol:{value:new T.Vector3(0,1,0)},sc:{value:new T.Color(1,1,1)}};
+export const U={so:{value:new T.Vector3()},cube:{value:null},aCube:{value:0},vent:{value:1},nuit:{value:0},hor:{value:new T.Color(.7,.78,.85)},zen:{value:new T.Color(.25,.45,.75)},temps:{value:0},oeil:{value:new T.Vector3()},sol:{value:new T.Vector3(0,1,0)},sc:{value:new T.Color(1,1,1)}};
 export const W={rel:new Map(),M:null,tiles:[],segs:new Map(),trees:new Map(),low:new Map(),shops:[],roads:[],rpts:new Map(),lamps:[],group:new T.Group()};
 export const col=(r,g,b)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);
 export const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};

@@ -65,7 +65,7 @@ c*=.80+.42*n2;c*=1.-.13*exp(-pow((e-.74)/.27,2.))*step(3.5,vL.y);c*=1.-.09*exp(-
  float k=floor(lo/52.);float g=sgH(vec2(k,floor(vL.y*11.)+3.));if(g>.62&&vL.y>4.){float x0=(fract(g*31.)-.5)*(vL.y-1.8),d=max(abs(x-x0)-.30,abs(lo-(k+.5)*52.)-17.);float in_=smoothstep(sgPx,-sgPx,d);c=mix(c,t2*.72*(.85+.3*n1),in_*.9);float j=smoothstep(.013+sgPx,.004,abs(d))*min(1.,.03/max(sgPx,1e-4));c=mix(c,vec3(.017),j*.8);}}
 // fissures : faïençage dans les bandes de roulement, longues lézardes, certaines pontées au bitume
 {vec2 p=vS+vec2(n3-.5,n4-.5)*.16;float a=smoothstep(.52,.66,n1*.5+n2*.5+.10*exp(-pow((e-.6)/.5,2.)));if(a>0.&&sgPx<.05){float f=sgFis(p*2.3)/2.3;float w=.0032+.004*n4;c*=1.-.72*a*smoothstep(w+sgPx,w*.3,f)*min(1.,w*2.4/max(sgPx,1e-4));ht-=.004*a*smoothstep(.007,.0,f);}
- float a2=smoothstep(.44,.54,n2);if(sgPx<.12){float f=sgFis(vS*.21+vec2(n1,n3)*.22)/.21,w=.006;float po=step(.55,sgH(floor(vS*.07)));float W_=mix(w,.045,po),cv=smoothstep(W_+sgPx,W_*.6,f)*min(1.,W_*2./max(sgPx,1e-4))*a2;c=mix(c,vec3(.018),cv*mix(.75,.82,po));rg=mix(rg,.38,cv*po);ht-=.005*(1.-po)*smoothstep(.012,.0,f)*a2;}}
+ float a2=smoothstep(.44,.54,n2);if(sgPx<.12){float f=sgFis(vS*.21+vec2(n1,n2)*.55+n3*.03)/.21,w=.006;float po=step(.55,sgH(floor(vS*.07)));float W_=mix(w,.045,po),cv=smoothstep(W_+sgPx,W_*.6,f)*min(1.,W_*2./max(sgPx,1e-4))*a2;c=mix(c,vec3(.018),cv*mix(.75,.82,po));rg=mix(rg,.62,cv*po);ht-=.005*(1.-po)*smoothstep(.012,.0,f)*a2;}}
 // taches d'huile, salissures du caniveau
 {vec2 g=floor(vS/2.7),h=sgH2(g),p=(vS-(g+.25+.5*h)*2.7);float r=.08+.24*h.y,d=length(p+(n3-.5)*.12);c*=1.-.40*step(.72,h.x)*smoothstep(r,r*.35,d)*step(b,2.3);}
 c=mix(c*.55+vec3(.013,.011,.008),c,smoothstep(.0,.55,b+(n3-.5)*.34));

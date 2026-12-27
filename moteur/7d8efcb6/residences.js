@@ -45,11 +45,12 @@ export function cote(F,e,i,X){const{g,D,bal,base,H0,bi,mur,front,ts,zt}=X,{p,q,L
  const H=H0,nF=F.hlm?Math.max(1,Math.round(H/2.75)):1+Math.max(1,Math.round((H-F.rdc)/2.85)),r0=F.hlm?H/nF:F.rdc,et=(H-r0)/Math.max(1,nF-1),att=F.att&&nF>2&&X.comb;
  const HM=att?H-et:H;// haut du mur droit
  const libreBal=(x,w,y,d)=>{for(const[u,o]of[[-w/2,.3],[w/2,.3],[-w/2,d],[w/2,d],[0,d]]){const a=at(x+u,o),b=dansBati(a[0],-a[1],bi);if(b&&b.base+b.top>base+y-.3)return false}return true};
+ const gc=(x,y,w)=>bal.push([...at(x,.02),base+y,Math.atan2(nx,-ny),w,F.gc==3?0:F.gc||0,.07,1,1]);// garde-corps seul, au nu du mur
  // pignon au-dessus de l'égout
  for(let k=0;k+1<ts.length;k++){const a=ts[k],b=ts[k+1],za=zt(a),zb=zt(b);if(za>H+.05||zb>H+.05)quad(a*L,b*L,H,Math.max(H,za),M,0,null,F.pig&&L<16?2:PA,0,0,0,Math.max(H,zb))}
  if(e.v&&(e.v>1||L<10)||L<1.7){quad(0,L,-1.2,HM,M,0,null,PA);return}
  // pignon aveugle en pierre
- if(F.pig&&L<18&&L<X.Lm*.45){const C=C3([232,206,150]),n=Math.max(1,Math.round((H-1)/2.9));quad(0,L,-1.2,H,C,0,null,5);if(L>9&&rz(1)<.7)for(let k=0;k<n;k++){const x=L*.62,y=1.1+k*(H-.6)/n;quad(x-.95,x+.95,y,y+1.3,C,rz(k)<.4?21:24,[x-.6,y+.12,x+.6,y+1.2],5,10,rz(k+.5)*200,.03)}return}
+ if(F.pig&&L<18&&L<X.Lm*.45){const C=C3([222,206,176]),n=Math.max(1,Math.round((H-1)/2.9));quad(0,L,-1.2,H,C,0,null,5);if(L>9&&rz(1)<.7)for(let k=0;k<n;k++){const x=L*.62,y=1.1+k*(H-.6)/n;quad(x-.95,x+.95,y,y+1.3,C,rz(k)<.4?21:24,[x-.6,y+.12,x+.6,y+1.2],5,10,rz(k+.5)*200,.03)}return}
  // tour : bandeaux d'allège en terre cuite et bandes de fenêtres
  if(F.tour){const large=L>3.4,n=nF;for(let k=0;k<n;k++){const y0=k?r0+(k-1)*et:0,y1=k?y0+et:r0;if(!large){quad(0,L,k?y0:-1.2,y1,M,k&&L>2.6?24:0,[L/2-.5,y0+.9,L/2+.5,y0+2.1],0,6,rz(k)*300);continue}if(!k){quad(0,L,-1.2,y1,M.clone().multiplyScalar(.9),0);continue}if(e.bas>y0+1.1){quad(0,L,y0,y1,M);continue}quad(0,L,y0,y0+.98,Pn,0);const b=travees(L,'T');b.forEach((t,j)=>{const c=(t.x0+t.x1)/2,w=(t.x1-t.x0);quad(t.x0,t.x1,y0+.98,y1,M.clone().multiplyScalar(.92),25,[t.x0+.06,y0+1.02,t.x1-.06,y1-.14],0,8,rz(k*7+j)*900);if(j%3==1&&libreBal(c,w,y0,1.2))bal.push([...at(c,.02),base+y0,Math.atan2(nx,-ny),w*.97,3,1.15,1])});bloc(L/2,.05,y0+.90,L/2,.07,.10,C3([236,228,210]))}return}
  const com=e.s[8],parts=F.e?.[i]||[[1,F.tr,F.tv]];let x00=0;const bays=[];for(const[fr,s,tv,cl]of parts){for(const b of travees(L*fr-x00,s))bays.push({...b,x0:b.x0+x00,x1:b.x1+x00,tv:tv??F.tv??0});x00=L*fr}
@@ -65,11 +66,11 @@ export function cote(F,e,i,X){const{g,D,bal,base,H0,bi,mur,front,ts,zt}=X,{p,q,L
     const la=F.hlm?(r<.25?15:24):F.ray?24:tv==9?24:21,ww=Math.min(w-.5,F.hlm?1.15:1.25),sy=F.hlm?.95:1.0;quad(x0,x1,y0,y1,So,la,[xc-ww/2,sy,xc+ww/2,sy+(F.ray?1.75:1.28)],0,tv,al);if(F.ray)raies(x0,x1,xc,ww);continue}
    const q2=(la,ww,hh,sy)=>{ww=Math.min(ww,w-.25);quad(x0,x1,yb,y1,fond,la,[xc-ww/2,yb+sy,xc+ww/2,yb+sy+hh],pf,tv,al)},h=Math.min(2.18,et-.42);
    switch(c){
-    case'a':q2(r<.62?16:17,1.25,h,.10);break;
-    case'v':q2(r<.30?18:19,r<.30?1.25:1.0,h,.10);break;
-    case'b':q2(20,2.35,h-.05,.12);break;
+    case'a':q2(r<.62?16:17,1.25,h,.10);gc(xc,yb,Math.min(1.25,w-.25)+.10);break;
+    case'v':q2(r<.30?18:19,r<.30?1.25:1.0,h,.10);if(r>=.30)gc(xc,yb,Math.min(1.0,w-.25)+.08);break;
+    case'b':q2(20,2.35,h-.05,.12);gc(xc,yb,Math.min(2.35,w-.25)+.10);break;
     case'f':q2(21,1.2,1.3,.95);break;case'w':q2(22,1.1,1.3,.95);break;case's':q2(3,.6,.85,1.25);break;
-    case'n':q2(r<(F.tvp||.2)?18:17,1.12,h,.10);break;
+    case'n':q2(r<(F.tvp||.2)?18:17,1.12,h,.10);if(r>=(F.tvp||.2))gc(xc,yb,Math.min(1.12,w-.25)+.10);break;
     case'm':q2(r<.16?15:24,1.12,1.36,.92);break;
     case'M':q2(r<.2?16:17,1.15,h,.06);if(libreBal(xc,1.5,yb,.6))bal.push([...at(xc,.02),base+yb,Math.atan2(nx,-ny),1.55,F.gc||0,.55,1]);break;
     case'c':if(F.cime&&k==nF-1){quad(x0,x1,yb,y1,C3(F.cime),24,[xc-.95,yb+.8,xc+.95,yb+2.05],1,tv,al);break}quad(x0,x1,yb,y1,fond,26,[x0+w*.29,yb+et*.33,x1-w*.29,yb+et*.72],0,tv,al);break;
@@ -81,6 +82,9 @@ export function cote(F,e,i,X){const{g,D,bal,base,H0,bi,mur,front,ts,zt}=X,{p,q,L
   if(b.p&&F.pan){for(const x of[x0,x1])bloc(x,.0,r0,.09,.05,HM-r0,W2)}});
  function raies(a,b,xc,ww){const K=C3([112,104,98]);for(let k=0;k<4;k++){const y=.62+k*.62;if(xc===undefined)bloc((a+b)/2,0,y,(b-a)/2,.012,.26,K);else for(const[u,v]of[[a,xc-ww/2-.16],[xc+ww/2+.16,b]])if(v-u>.1)bloc((u+v)/2,0,y,(v-u)/2,.012,.26,K)}}
  function lucarne(xc,y,et,al,tv,c){const w=c=='b'||c=='B'?1.05:.78,h=Math.min(2.25,et-.25);bloc(xc,-.5,y,w,.5,h,W2);quad(xc-w,xc+w,y,y+h,W2,al%3?17:16,[xc-w+.24,y+.10,xc+w-.24,y+h-.18],0,tv,al,.012);const z=C3([92,98,106]);bloc(xc,-.42,y+h,w+.14,.60,.07,W2);bloc(xc,-.46,y+h+.07,w+.06,.52,.09,z)}
+ // descentes d'eau en zinc, dauphin en fonte au pied
+ {const Zn=C3([126,132,138]),Fo=C3([62,64,66]),xs=[];if(L>5)xs.push(.22);for(let j=1;j<bays.length;j++)if(bays[j].x0-(xs.length?xs[xs.length-1]:-9)>13)xs.push(bays[j].x0);for(const x of xs){const a=at(x,.075),yb=com?r0+.05:0;D.tube([a[0],base+yb+(com?0:1.1),-a[1]],[a[0],base+HM-.12,-a[1]],.045,Zn,8);if(!com)D.tube([a[0],base-.3,-a[1]],[a[0],base+1.15,-a[1]],.054,Fo,8);for(let k=0;k<nF;k++){const y=base+(k?r0+(k-1)*et:1.6)+.4;if(y>base+yb)D.tube([a[0],y,-a[1]],[a[0],y+.035,-a[1]],.056,Zn,8)}}
+  if(front&&!com&&L>6){const x=Math.min(L-.5,((bays[idx]?.x0+bays[idx]?.x1)/2||L/2)+1.9);bloc(x,.10,.45,.20,.10,.52,C3([214,212,204]));bloc(x,.205,.52,.15,.004,.36,C3([198,196,188]))}}
  // corniches
  if(F.cor&&!F.hlm){const cor=(y,o,h)=>{bloc(L/2,0,y,L/2+.02,o*.6,h*.55,W2);bloc(L/2,0,y+h*.55,L/2+o*.6,o,h*.45,W2)};if(!com||r0>3.45)cor(r0-.16,.13,.22);cor(HM-.24,att?.30:.20,.26);if(F.blancs)bloc(L/2,0,r0+et-.1,L/2,.05,.12,W2)}
  if(F.chainage){}}

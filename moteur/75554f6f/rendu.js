@@ -3,7 +3,7 @@
 import * as T from 'three';
 export const TOUCH=matchMedia('(pointer:coarse)').matches||/[?&]tel/.test(location.search);
 // téléphone : rendu « fluide » (matières simples) ou « cinéma » (mêmes matières et même lumière que sur ordinateur) ; si le précédent essai a planté, retour au fluide
-let ci=0;try{if(TOUCH&&(/[?&]cine/.test(location.search)||localStorage.getItem('plessis-rendu')=='cine')){if(localStorage.getItem('plessis-essai')){ci=-1;localStorage.setItem('plessis-rendu','fluide');localStorage.removeItem('plessis-essai')}else{ci=1;localStorage.setItem('plessis-essai','1');addEventListener('pagehide',()=>localStorage.removeItem('plessis-essai'))}}}catch(e){}
+let ci=0;try{if(TOUCH&&(/[?&]cine/.test(location.search)||!/[?&]fluide/.test(location.search)&&localStorage.getItem('plessis-image')!='fluide')){if(localStorage.getItem('plessis-essai')){ci=-1;localStorage.setItem('plessis-image','fluide');localStorage.removeItem('plessis-essai')}else{ci=1;localStorage.setItem('plessis-essai','1');addEventListener('pagehide',()=>localStorage.removeItem('plessis-essai'))}}}catch(e){}
 export const CINE=ci==1,RATE=ci==-1,PETIT=TOUCH&&!CINE,PRES=PETIT?27:CINE?36:52,LOIN=TOUCH?170:270;
 // ---------- réglages communs à toutes les matières : occlusion et lumière rebondie de l'image précédente, eau au sol
 const vide1=(r,g,b,a)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,a]),1,1);t.needsUpdate=true;return t};
@@ -24,6 +24,8 @@ const IGN='float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,
  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
 #elif ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
 `+old.slice(old.indexOf('\n')+1)+C.lights_fragment_begin.slice(j+6);
+ // lumière du ciel à l'ombre : moins bleue, comme l'œil et l'appareil photo la corrigent
+ {const a='iblIrradiance += getIBLIrradiance( geometryNormal );';if(C.lights_fragment_maps.includes(a))C.lights_fragment_maps=C.lights_fragment_maps.replace(a,'{vec3 qi=getIBLIrradiance(geometryNormal);iblIrradiance+=mix(qi,vec3(dot(qi,vec3(.27,.62,.11))),.42);}');else console.warn('lumière du ciel : version de three inattendue')}
  C.lights_pars_begin=C.lights_pars_begin+`
 #ifndef GI_DEF
 #define GI_DEF

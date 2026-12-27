@@ -1,7 +1,6 @@
 // Personnages : modèles Microsoft Rocketbox (licence MIT, personnes inventées) allégés et recalés sur un squelette simple à 44 os,
 // animés par leurs captures de mouvement, plus quelques gestes de Carnegie Mellon University (mocap.cs.cmu.edu, NSF EIA-0196217)
 import * as T from 'three';
-import {texReduite} from './rendu.js';
 const M=new Map();
 const HO=['karim','paul','rene','minh','yao','lucas','jo','hugo','marc','kenji','bruno','theo','ali','victor','antoine','julien','seydou','denis','pierre','tuan','max','said','gerard','loic','omar','yves','sacha','ouvrier','ouvrier2'],FE=['lea','awa','lin','sarah','nadia','chloe','fatou','claire','ginette','samira','odette','emma','julie','manon','laura','sophie','anne','camille','elise','mei'];
 // mineurs : jamais frappés, bousculés ni blessés, quoi que fasse le joueur
@@ -17,7 +16,7 @@ const lot=async f=>{const b=await deplie(`gens/${f}.bin?v=4`),n=new DataView(b).
 let mvP=null;const mouv=()=>mvP=mvP||lot('mouva').then(()=>{MV.ok=1;lot('mouvb').then(()=>{MV.ok=2}).catch(e=>console.warn('gestes',e))});
 export const geste=(h,g)=>{const L=MV.g[h.sx||'m'][g];return L&&L[Math.min(L.length-1,(h.s0*7.3+(h.ng=(h.ng||0)+1)*.618)%1*L.length|0)]};
 // ---------- chargement d'une personne
-export function charge(n){if(M.has(n))return M.get(n);const m={n,ok:0},base=/^stef\d$/.test(n)?'stef':n,tl=f=>new T.TextureLoader().loadAsync(`gens/${f}?g=4`);M.set(n,m);m.p=Promise.all([fetch(`gens/${base}.bin?g=4`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),petit==2&&!/^stef/.test(n)?texReduite(`gens/${n}.webp?g=4`,2048,1365):tl(n+(petit&&!/^stef/.test(n)?'_p':'')+'.webp'),tl(base+(petit==1&&!/^stef/.test(n)?'_np':'_n')+'.webp'),mouv()]).then(([b,t,tn])=>{
+export function charge(n){if(M.has(n))return M.get(n);const m={n,ok:0},base=/^stef\d$/.test(n)?'stef':n,tl=f=>new T.TextureLoader().loadAsync(`gens/${f}?g=4`);M.set(n,m);m.p=Promise.all([fetch(`gens/${base}.bin?g=4`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),tl(n+(petit&&!/^stef/.test(n)?petit==2?'_m':'_p':'')+'.webp'),tl(base+(petit==1&&!/^stef/.test(n)?'_np':'_n')+'.webp'),mouv()]).then(([b,t,tn])=>{
  const hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const tk=(C,k)=>{const a=new C(b,o,k);o+=Math.ceil(a.byteLength/4)*4;return a};
  const q=tk(Uint16Array,H.m*3),u=tk(Uint16Array,H.m*2),nr=tk(Int8Array,H.m*3),si=tk(Uint8Array,H.m*4),sw=tk(Uint8Array,H.m*4);const p=new Float32Array(H.m*3);for(let i=0;i<p.length;i++)p[i]=q[i]/65535*H.R+H.lo[i%3];
  const at={position:new T.BufferAttribute(p,3),uv:new T.BufferAttribute(u,2,true),normal:new T.BufferAttribute(nr,3,true),skinIndex:new T.BufferAttribute(si,4),skinWeight:new T.BufferAttribute(sw,4,true)};

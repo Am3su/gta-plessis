@@ -25,7 +25,9 @@ const IGN='float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,
 #elif ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
 `+old.slice(old.indexOf('\n')+1)+C.lights_fragment_begin.slice(j+6);
  // lumière du ciel à l'ombre : moins bleue, comme l'œil et l'appareil photo la corrigent
- {const a='iblIrradiance += getIBLIrradiance( geometryNormal );';if(C.lights_fragment_maps.includes(a))C.lights_fragment_maps=C.lights_fragment_maps.replace(a,'{vec3 qi=getIBLIrradiance(geometryNormal);iblIrradiance+=mix(qi,vec3(dot(qi,vec3(.27,.62,.11))),.42);}');else console.warn('lumière du ciel : version de three inattendue')}
+ {const a='iblIrradiance += getIBLIrradiance( geometryNormal );';if(C.lights_fragment_maps.includes(a))C.lights_fragment_maps=C.lights_fragment_maps.replace(a,'{vec3 qi=getIBLIrradiance(geometryNormal);iblIrradiance+=mix(qi,vec3(dot(qi,vec3(.27,.62,.11))),.56);}');else console.warn('lumière du ciel : version de three inattendue');
+  // une matière rugueuse ne renvoie pas un ciel bleu pur : ses creux se font de l'ombre et mêlent le ciel aux façades
+  const b='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );';if(C.lights_fragment_maps.includes(b))C.lights_fragment_maps=C.lights_fragment_maps.replace(b,'{vec3 qr=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);float kr=smoothstep(.35,.85,material.roughness);radiance+=mix(qr,vec3(dot(qr,vec3(.27,.62,.11))),.65*kr)*(1.-.35*kr);}')}
  C.lights_pars_begin=C.lights_pars_begin+`
 #ifndef GI_DEF
 #define GI_DEF
@@ -63,8 +65,6 @@ float ombreFine(sampler2D m,float bias,vec3 p){p.z+=bias;if(p.z>1.)return 1.;vec
 #endif
 `}}
 // matière mate : éclairage physique complet sur ordinateur, version légère sur téléphone
-// image réduite au chargement (mémoire du téléphone), déjà retournée pour la carte graphique
-export async function texReduite(u,W,H){const b=await(await fetch(u)).blob();try{const i=await createImageBitmap(b,{resizeWidth:W,resizeHeight:H,resizeQuality:'high',imageOrientation:'flipY',premultiplyAlpha:'none'});const t=new T.Texture(i);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;setTimeout(()=>i.close?.(),1500)};return t}catch(e){return new T.TextureLoader().loadAsync(u)}}
 // véhicules proches : textures en pleine définition, rendues à la mémoire quand on s'éloigne
 const FIN=new Map();let finT=0;
 export function affine(cle,ts,urls,max=5){const t=performance.now();const f0=FIN.get(cle);if(f0){f0.vu=t;return}if(!CINE||t-finT<650)return;finT=t;const f={vu:t,ts,p:ts.map(x=>x.image)};FIN.set(cle,f);Promise.all(urls.map(async u=>{const im=new Image();im.src=u;await im.decode();return im})).then(I=>{I.forEach((im,i)=>{ts[i].dispose();ts[i].image=im;ts[i].needsUpdate=true})}).catch(()=>{});

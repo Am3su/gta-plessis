@@ -1,7 +1,10 @@
 // Lumière et image : soleil en deux cascades d'ombres à pénombre réelle, lumière indirecte, rais de soleil,
 // reflets sur sol mouillé, accumulation dans le temps, flou de vitesse, halos et étalonnage
 import * as T from 'three';
-export const PETIT=matchMedia('(pointer:coarse)').matches||/[?&]tel/.test(location.search),PRES=PETIT?27:52,LOIN=PETIT?170:270;
+export const TOUCH=matchMedia('(pointer:coarse)').matches||/[?&]tel/.test(location.search);
+// téléphone : rendu « fluide » (matières simples) ou « cinéma » (mêmes matières et même lumière que sur ordinateur) ; si le précédent essai a planté, retour au fluide
+let ci=0;try{if(TOUCH&&(/[?&]cine/.test(location.search)||localStorage.getItem('plessis-rendu')=='cine')){if(localStorage.getItem('plessis-essai')){ci=-1;localStorage.setItem('plessis-rendu','fluide');localStorage.removeItem('plessis-essai')}else{ci=1;localStorage.setItem('plessis-essai','1');addEventListener('pagehide',()=>localStorage.removeItem('plessis-essai'))}}}catch(e){}
+export const CINE=ci==1,RATE=ci==-1,PETIT=TOUCH&&!CINE,PRES=PETIT?27:CINE?36:52,LOIN=TOUCH?170:270;
 // ---------- réglages communs à toutes les matières : occlusion et lumière rebondie de l'image précédente, eau au sol
 const vide1=(r,g,b,a)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,a]),1,1);t.needsUpdate=true;return t};
 export const GL={zgA:{value:vide1(0,0,0,255)},zgB:{value:vide1(255,255,255,255)},zgM:{value:new T.Matrix4()},zgK:{value:new T.Vector4()},zgE:{value:new T.Vector4()}};

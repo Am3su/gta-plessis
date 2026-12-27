@@ -32,7 +32,7 @@ export function charge(n){if(M.has(n))return M.get(n);const m={n,ok:0},base=/^st
 // ---------- matières : peau (lumière diffusée sous l'épiderme, double brillance, pores), tissu (trame, duvet), cheveux (deux reflets le long des mèches), yeux (iris en creux, cornée)
 const DIR=T.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',`float nl0=dot(geometryNormal,directLight.direction),dotNL=saturate(nl0);vec3 LS=directLight.color*dotNL;`).replace('vec3 irradiance = dotNL * directLight.color;',`vec3 irradiance=LS;
  if(gPeau>.5){// le rouge pénètre et s'étale plus loin que le bleu : il suit une surface plus lisse et déborde dans l'ombre
-  float nr=dot(gNs,directLight.direction);vec3 w=vec3(.30,.13,.07),nl=mix(vec3(nl0),vec3(nr),vec3(.80,.50,.30));vec3 d=clamp((nl+w)/(1.+w),0.,1.);irradiance=mix(d,d*d*(3.-2.*d),.30)*directLight.color;
+  float nr=dot(gNs,directLight.direction);vec3 w=vec3(.23,.12,.07),nl=mix(vec3(nl0),vec3(nr),vec3(.70,.46,.30));vec3 d=clamp((nl+w)/(1.+w),0.,1.);irradiance=mix(d,d*d*(3.-2.*d),.30)*directLight.color;
   #ifndef PETIT_
   PhysicalMaterial m2=material;m2.roughness=max(.16,material.roughness*.52);m2.specularColor=vec3(.028);reflectedLight.directSpecular+=LS*.30*BRDF_GGX(directLight.direction,geometryViewDir,geometryNormal,m2);
   float bk=pow(saturate(dot(geometryViewDir,-normalize(directLight.direction+gNs*.35))),5.)*(1.-saturate(dot(gNs,geometryViewDir)));reflectedLight.directDiffuse+=directLight.color*bk*.10*vec3(1.,.22,.10)*RECIPROCAL_PI;
@@ -58,7 +58,7 @@ function mats(m,o={}){const bn=/^stef\d$/.test(m.n)?'stef':m.n,U=m.uh=m.uh||{tHd
  gTis=(tete||MECHE==1)?0.:1.-gPeau;float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));gLu=lu;
  if(gChev>.5){diffuseColor.rgb=mix(diffuseColor.rgb,cHair*(lu*3.2+.10),kk.x);vec2 g=q*vec2(3072.,2048.);gDe=(ng(vec2(g.x*.55,g.y*.05))-.5)*.34;diffuseColor.rgb*=.80+.55*(gDe+.17)/.34*.7;}
  if(vHa<.105&&gPeau<.4)diffuseColor.rgb=mix(diffuseColor.rgb,cShoe*(lu*2.2+.18),kk.y);
- if(gPeau>.5){float s=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(s),diffuseColor.rgb,.74)*vec3(.965,.985,1.03);}
+ if(gPeau>.5){float s=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(s),diffuseColor.rgb,tete?.74:.62)*(tete?vec3(.965,.985,1.03):vec3(.95,1.0,.99));}
  if(gBou>.5)diffuseColor.rgb*=.62;
  if(gOeil>.5){vec2 d=(hu-uIr)/.0172;vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec2 ux=dFdx(d),uy=dFdy(d);float de=ux.x*uy.y-ux.y*uy.x;vec3 N=normalize(cross(dx,dy));vec3 Td=(dx*uy.y-dy*ux.y)/(abs(de)<1e-9?1.:de),Bd=(dy*ux.x-dx*uy.x)/(abs(de)<1e-9?1.:de);float L=max(length(Td),1e-6);vec3 vv=normalize(vViewPosition);vec2 pa=vec2(dot(vv,Td),dot(vv,Bd))/(L)*.30;float r0=length(d);vec2 e=d-pa*smoothstep(1.25,.7,r0);float r=length(e),an=atan(e.y,e.x);gIr=d;
   vec2 c=vec2(uIr.x/3.+.666667,1.-uIr.y*.5),k=vec2(.0172/3.,-.0086);vec3 ba=(textureLod(map,c+k*vec2(.55,.45),1.).rgb+textureLod(map,c+k*vec2(-.10,.72),1.).rgb+textureLod(map,c+k*vec2(-.55,.42),1.).rgb)/3.;
@@ -129,6 +129,9 @@ function main(h,ps,dt){const t=h.tenu,m=h.m,k=m.H.h/1.80,assis=ps=='banc'||ps=='
  // la main entoure l'objet : doigts en travers, paume vers lui
  const F=vc.set(.62,.0,.78).addScaledVector(aX,-aX.dot(vc)).normalize().toArray(),N=vb.crossVectors(aX,vF.fromArray(F)).normalize().toArray();empoigne(h,'R',X,Y,Z,F,N,-.55,-.8,-.35,t.sorte=='plat'?.55:.95,t.sorte=='plat'?.6:1.05,.55);
  t.g.position.set(X,Y,Z).addScaledVector(aX,-t.prise);t.g.quaternion.setFromUnitVectors(yA,aX);if(t.sorte=='plat')t.g.quaternion.multiply(q1.setFromEuler(E.set(1.2,0,0)))}
+// petit objet : pincé entre le pouce et l'index, ou enveloppé dans la paume ; le bras garde son balancier
+function petiteMain(h){const t=h.tenu,A=h.m.dir.R,B=h.B,pi=t.sorte=='pince';const F=pi?[[.80,.95],[.98,1.10],[1.12,1.22],[1.2,1.3]]:[[.62,.78],[.68,.82],[.74,.86],[.80,.9]];for(let i=1;i<5;i++){cible.setFromAxisAngle(A.pli,F[i-1][0]);B[`f${i}a.R`].quaternion.copy(cible);cible.setFromAxisAngle(A.pli,F[i-1][1]);B[`f${i}b.R`].quaternion.copy(cible)}cible.setFromAxisAngle(A.pouce,pi?.42:.30);B['f0a.R'].quaternion.copy(cible);cible.setFromAxisAngle(A.pouce,pi?.62:.45);B['f0b.R'].quaternion.copy(cible);
+ if(!t.pl){t.pl=1;const co=h.m.h('f1a.R').sub(h.m.h('f4a.R')).normalize(),g=t.g;vb.crossVectors(A.doigt,A.paume).normalize();if(pi){g.position.copy(h.m.h('f1b.R')).sub(h.m.h('wrist.R')).addScaledVector(A.paume,.036).addScaledVector(A.doigt,-.004).addScaledVector(co,.004);g.quaternion.setFromRotationMatrix(M4.makeBasis(vb,A.paume.clone().negate(),vb.clone().cross(A.paume.clone().negate())))}else{g.position.copy(A.centre).addScaledVector(A.paume,.004).addScaledVector(A.doigt,.018);g.quaternion.setFromRotationMatrix(M4.makeBasis(A.doigt.clone().negate(),co,A.doigt.clone().negate().cross(co)))}}}
 // téléphone : objet réel tenu dans la main droite
 let gTel=null;function telephone(h,on){if(on&&!h.tl&&h.B){if(!gTel){const c=new T.BoxGeometry(.071,.147,.0078,2,2,1),e=new T.PlaneGeometry(.066,.141).translate(0,0,.0041);gTel=[c,e]}const g=new T.Group();g.add(new T.Mesh(gTel[0],new T.MeshStandardMaterial({color:0x1b1d21,roughness:.3,metalness:.5})),new T.Mesh(gTel[1],new T.MeshStandardMaterial({color:0x0a0d12,roughness:.08,emissive:0x9fc4ea,emissiveIntensity:.45})));g.children[0].castShadow=true;const A=h.m.dir.R;g.position.copy(A.centre).addScaledVector(A.paume,.006).addScaledVector(A.doigt,.03);g.quaternion.setFromRotationMatrix(M4.makeBasis(vb.crossVectors(A.doigt,A.paume).normalize(),A.doigt,A.paume));h.B['wrist.R'].add(g);h.tl=g}if(h.tl)h.tl.visible=!!on}
 // ---------- regard : les yeux partent d'abord, la tête suit
@@ -154,7 +157,7 @@ export function anim(h,sp,dt,jump,d=0,chute=0){if(!h.k||!MV.ok)return;if(h.rag){
  h.cv=(h.cv||0)+(-(h.cr||0)*190-(h.cv||0)*19)*Math.min(.033,dt);h.cr=Math.max(-.1,Math.min(1,(h.cr||0)+h.cv*Math.min(.033,dt)));h.ju=(h.ju||0)+((jump?1:0)-(h.ju||0))*(1-Math.exp(-dt*(jump?16:11)));if(h.etaitEnAir&&!jump)h.cv+=5.2;h.etaitEnAir=jump;
  const R=(b,x,y=0,z=0,w=1)=>{cible.setFromEuler(E.set(x*D,y*D,z*D));w>=1?B[b].quaternion.copy(cible):B[b].quaternion.slerp(cible,w)};
  const cr=Math.max(0,h.cr),ju=h.ju;for(const s of['L','R']){const c=s=='L'?1:-1;if(cr>.01){pre('upperleg01.'+s,-.75*cr);post('lowerleg01.'+s,1.45*cr);post('foot.'+s,-.70*cr)}if(ju>.01){R('upperleg01.'+s,c>0?-46:-12,0,0,ju*.85);R('lowerleg01.'+s,c>0?66:38,0,0,ju*.85);R('foot.'+s,22,0,0,ju*.85)}}
- h.tr&&(h.trB=1);if(ps&&!/parle|danse|accroupi|sac/.test(ps)||ju>.01)attitude(h,ps,0,ju);if(h.tl||ps=='tel'||ps=='ecran')telephone(h,(ps=='tel'||ps=='ecran')&&v<9);if(h.tenu&&ps!='volant')main(h,ps,dt);else if(h.boire>0)h.boire-=dt;if(h.haut)h.haut(h,dt);
+ h.tr&&(h.trB=1);if(ps&&!/parle|danse|accroupi|sac/.test(ps)||ju>.01)attitude(h,ps,0,ju);if(h.tl||ps=='tel'||ps=='ecran')telephone(h,(ps=='tel'||ps=='ecran')&&v<9);if(h.tenu&&ps!='volant'){if(h.tenu.sorte=='pince'||h.tenu.sorte=='paume')petiteMain(h);else main(h,ps,dt)}else if(h.boire>0)h.boire-=dt;if(h.haut)h.haut(h,dt);
  if(d<14||h.o.moi)regard(h,dt,ps);if(h.mache>0)h.mache-=dt;
  // hauteur du bassin : le point le plus bas des semelles (talon, plante, bout des orteils) touche exactement le sol, sauf pendant l'envol
  const r=B.root;if(!/^(assis|velo|moto|trott|banc|volant)$/.test(ps||'')){const bas=semelle(h);

@@ -79,7 +79,7 @@ function mairie(em,t){const base=hAt(80,198)-.1,R=repere(78.6,-191.9,.827,-.562,
  const A=W0,B=W1,l=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=-(B[1]-A[1])/l,ny=(B[0]-A[0])/l;const te=canvas(1024,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#5c6066';g.font='600 92px "Archivo Narrow",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('HOTEL DE VILLE',w/2,h/2+4)});const e=new T.Mesh(new T.PlaneGeometry(4.0,.5),new T.MeshBasicMaterial({map:te,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));const s=[(A[0]+B[0])/2,(A[1]+B[1])/2];e.position.set(s[0]+nx*.03,base+6.0,-(s[1]+ny*.03));e.rotation.y=Math.atan2(nx,-ny);W.group.add(e)}
 // ---------- place : pavés, pelouse ovale, tilleuls taillés en boule, lanternes, mâts, calvaire
 const PAVES=[[[84.5,-153.4],[94.3,-160],[114.3,-174.5],[117.5,-171.5],[121.8,-162.2],[120.6,-161],[103,-152.6],[102.2,-152],[105.6,-145.4],[97.5,-138.5],[94,-144.5]],[[81.5,-163.5],[90,-167.5],[106.5,-179.5],[94.6,-197.5],[93,-207.5],[83.6,-202],[77.2,-198.5],[66.9,-191.5],[71,-183.5],[77.8,-173]]];
-const OVALE=[93.2,-194.2,.59,.80,7.6,2.7];
+export const OVALE=[93.2,-194.2,.59,.80,7.6,2.7];
 export const surPaves=(x,z)=>PAVES.some(P=>inP(x,-z,P))&&!surOvale(x,z);
 export const surOvale=(x,z)=>{const[a,b,c,s,p,q]=OVALE,dx=x-a,dy=-z-b,u=(dx*c+dy*s)/p,v=(-dx*s+dy*c)/q;return u*u+v*v<1};
 const coupe=(P,a,b,c)=>{const o=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],d=a*p[0]+b*p[1]-c,e=a*q[0]+b*q[1]-c;if(d>=0)o.push(p);if((d>=0)!=(e>=0)){const t=d/(d-e);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return o};

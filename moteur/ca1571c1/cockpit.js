@@ -19,7 +19,7 @@ export const POSTE={
  a110:{cb:'capot',cl:[.232,.100],ec:[.156,.094,'integre',.040],vol:[.172,'sport',3],aer:'rond',dec:'#1d2024',capiton:1,sur:'#3f7bff',siege:'#1f2125',touches:4,lev:'boutons3',pont:1},
  m2:{cb:'dalle',cl:[.270,.112],ec:[.326,.128,'dalle',.120],vol:[.180,'sport',3],aer:'fente',dec:'#17191c',carbone:1,lum:0x2f6bff,sur:'#3f7bff',siege:'#1c1e22',touches:0,lev:'court',m:1},
  p911:{cb:'courbe',cl:[.300,.108],ec:[.246,.118,'integre',.046],vol:[.180,'sport',3],aer:'rect',dec:'#2a2522',sur:'#a8a29a',siege:'#4a2f22',touches:5,bascule:1,lev:'court',horloge:1}};
-POSTE.police=POSTE.p3008;const DEF={cb:'capot',cl:[.24,.10],ec:[.236,.138,'pose',.140],vol:[.182,'rond',3],aer:'rect',dec:'#2e3135',sur:'#8c9097',siege:'#3d4046',touches:5};export const poste=k=>POSTE[k]||DEF;
+POSTE.police=POSTE.p3008;const DEF={cb:'capot',cl:[.24,.10],ec:[.236,.138,'pose',.140],vol:[.182,'rond',3],aer:'rect',dec:'#2e3135',sur:'#8c9097',siege:'#3d4046',touches:5};export const poste=k=>POSTE[CAT_PO[k]||k]||DEF;const CAT_PO={c3:'c3',micra:'sandero',leon:'golf',mini:'r5',a2:'clio',gt:'m2',etron:'p3008',m3:'modely',prius:'twingo',cla:'m2',tt:'a110',patrol:'duster',sprinter:'kangoo',t2:'kangoo',bus:'kangoo',police:'golf'};
 import {canvas} from './monde.js';
 const mix=(a,b,t)=>a+(b-a)*t;
 const GRAIN=`float gh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}

@@ -12,7 +12,7 @@ export function montees(C){const L=[],PO=new Map(),{P}=C;
  const ouverte=(c,s)=>PO.get(c)?.[s]?.a||0;
  function pasPortes(dt){for(const[c,p]of PO){if(c.gone){PO.delete(c);continue}let vit=Math.abs(c.v)>2.5;for(const s of[1,-1]){const q=p[s];if(!q)continue;if(q.att>0){q.att-=dt;if(!vit)continue}if(vit&&q.t>0)q.t=0;if(q.a==q.t){if(!q.a)delete p[s];continue}const d=q.t-q.a,m=dt*(d>0?q.v:q.v*1.35);q.a=Math.abs(d)<=m?q.t:q.a+Math.sign(d)*m;A.porte(c.vs,s,q.a*q.a*(3-2*q.a));if(q.a==0)C.son('portiere')}if(!p[1]&&!p[-1])PO.delete(c)}}
  // repères d'une voiture : poignée, place debout
- const rep=(c,s)=>{const u=c.vs.G.u,zp=mix(u.rf,u.rr,.46);return{u,zp,main:[s*(u.w+.015),u.be-.10,zp+.15],pied:[s*(u.w+.50),zp-.10],siege:[s*Math.abs(c.vs.H.siege[0]),0,c.vs.H.siege[2]]}};
+ const rep=(c,s)=>{const u=c.vs.G.u,zp=u.zp??mix(u.rf,u.rr,.46);return{u,zp,main:[s*(u.w+.015),u.be-.10,zp+.15],pied:[s*(u.w+.50),zp-.10],siege:[s*Math.abs(c.vs.H.siege[0]),0,c.vs.H.siege[2]]}};
  const place=(o,h)=>{o.y=pied(o.x,o.z);h.g.position.set(o.x,o.y,o.z);h.g.rotation.set(0,o.a,0)};
  // chemin qui contourne la voiture
  function chemin(o,c,s,but){const[x,z]=versAuto(c,o.x,o.z),w=c.s.Wd/2+.55,l=c.s.L/2+.50,pts=[];if(x*s<c.s.Wd/2-.1){const av=z>0||z>-l*.4&&o==P?1:-1,cx=x*s<-c.s.Wd/2+.1?-s*w:null;if(cx!=null)pts.push([cx,av*l]);pts.push([s*w,av*l])}pts.push(but);return pts}

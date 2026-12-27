@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {W,pied,HK,nearRoad,rnd,canvas,U,dansBati} from './monde.js';
 import {surPaves} from './monuments.js';
+import {TR} from './sols.js';
 export function sol(x,z){if(surPaves(x,z))return'pave';const n=nearRoad(x,z,12);if(n){const r=n.r;if(/Sentier|empierr/i.test(r.nat)&&n.d<1.5)return'terre';if(n.d<r.w/2)return'bitume';if(!r.foot&&n.d<r.w/2+2.1)return'dalle'}const q=W.nat?.(x,z);if(q){if(q[0]>90)return'herbe';if(q[1]>128)return'gravier'}return'bitume'}
 // feuille : limbe bombé, nervure centrale, bord festonné, tige
 export function feuille(){const N=11,p=[],c=[],ix=[];const L=.046,w=t=>.021*Math.pow(Math.sin(Math.PI*Math.min(.985,.03+t*.97)),.62)*(1+.10*Math.sin(t*34));for(let i=0;i<=N;i++){const t=i/N,z=(t-.5)*2*L*.62,y=.010*Math.sin(t*3.1)-.004;for(const s of[-1,-.5,0,.5,1]){p.push(s*w(t),y+Math.abs(s)*(.0075-.004*t)+(s?0:-.0014),z);const v=s==0?1.28:Math.abs(s)==1?.74:.95+.10*Math.sin(t*40+s*9);c.push(v,v,v)}}for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;ix.push(a,b,a+1,a+1,b,b+1)}const o=p.length/3;p.push(-.0009,-.003,-L*.62,.0009,-.003,-L*.62,0,.004,-L*.62-.024);c.push(.6,.6,.6,.6,.6,.6,.5,.5,.5);ix.push(o,o+1,o+2);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g}
@@ -25,6 +26,7 @@ export function traces(G,P,petit,C){const m4=new T.Matrix4(),q=new T.Quaternion(
  // ---------- un appui : le pied, le sol, la charge
  let boue=0,lp=null,wp=new T.Vector3();
  function appui(h,s,v0){const B=h.B['orteil.'+s];if(!B)return;B.getWorldPosition(wp);const x=wp.x,z=wp.z,a=h.g.rotation.y+(s=='L'?.10:-.10),n=C.inside()?'dedans':sol(x,z),co2=v0>3;const nf=n!='dedans'?souffle(x,z,Math.sin(h.g.rotation.y)*v0*.45,Math.cos(h.g.rotation.y)*v0*.45,co2?.55:.36,co2?.9:.55,co2?1.5:.8):0;C.bruitPas(n,v0,nf);
+  if(n=='herbe'||n=='terre'||n=='gravier'){const u=Math.sin(a),v2=Math.cos(a);TR.ligne(x-u*.17,z-v2*.17,x+u*.03,z+v2*.03,.10,n=='herbe'?.55:.30,0)}
   if(n=='herbe'||n=='terre'){empreinte(x-Math.sin(a)*.09,z-Math.cos(a)*.09,a,s=='L'?1:-1,n=='terre'?.42:.20,n=='terre'?[.10,.07,.045]:[.03,.05,.015]);boue=Math.min(1,boue+.16)}else if(n=='gravier'){empreinte(x-Math.sin(a)*.09,z-Math.cos(a)*.09,a,s=='L'?1:-1,.16,[.10,.09,.075]);boue*=.8}else if(boue>.07&&n!='dedans'){empreinte(x-Math.sin(a)*.09,z-Math.cos(a)*.09,a,s=='L'?1:-1,.34*boue,[.13,.095,.06]);boue*=.80}
   if((n=='gravier'||n=='terre')&&v0>2.4)nuee(x,wp.y,z,2,.8)}
  return{souffle,nuee,sol,appui,L,pas(dt,h){feuilles(dt);for(let i=0;i<NE;i++)if(age[i]<40){age[i]+=dt;op.array[i]=fort[i]*Math.max(0,1-age[i]/40)*Math.min(1,age[i]*20)}op.needsUpdate=true;for(const d of D){if(d.t>1)continue;d.t+=dt*1.3;d.s.position.x+=d.vx*dt;d.s.position.y+=d.vy*dt;d.s.position.z+=d.vz*dt;d.s.scale.setScalar(.12+d.t*.55*d.f);d.s.material.opacity=Math.max(0,.34*(1-d.t));if(d.t>=1)d.s.visible=false}

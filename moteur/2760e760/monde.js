@@ -1,5 +1,6 @@
 // Socle de la ville : données, altitude, sol, rues, trottoirs et recherche de proximité (IGN BD TOPO, LiDAR HD, BD ORTHO, OSM)
 import * as T from 'three';
+import {matSol,matRue} from './sols.js';
 import {Mate,PETIT,VENT_GLSL} from './rendu.js';
 import {tx,RELIEF} from './matieres.js';
 export const HX=1280,HY=1024,TS=256,Z0=60;
@@ -28,15 +29,6 @@ export const ajoute=(k,m,d=760)=>{W.group.add(m);W.tiles[k].l.push([m,d])};
 
 // ---------- sol : herbe, terre, enrobé et gravier photographiés, placés d'après la photo aérienne
 let bruit;const tBruit=()=>bruit=bruit||(()=>{const t=canvas(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(const[n,r,a]of[[60,46,.16],[260,20,.16],[1500,8,.14],[9000,2.4,.16]])for(let i=0;i<n;i++){const v=rnd(i+r)>.5?255:0,x=rnd(i+.3+r)*w,y=rnd(i+.7+r)*h;for(const[p,q]of[[0,0],[w,0],[-w,0],[0,h],[0,-h]]){if(Math.abs(x+p-w/2)>w/2+r*1.3||Math.abs(y+q-h/2)>h/2+r*1.3)continue;const l=g.createRadialGradient(x+p,y+q,0,x+p,y+q,r*1.3);l.addColorStop(0,`rgba(${v},${v},${v},${a})`);l.addColorStop(1,`rgba(${v},${v},${v},0)`);g.fillStyle=l;g.fillRect(x+p-r*1.3,y+q-r*1.3,r*2.6,r*2.6)}}});t.colorSpace=T.NoColorSpace;return t})();
-function matSol(plan,petit){plan.colorSpace=T.NoColorSpace;plan.wrapS=plan.wrapT=T.ClampToEdgeWrapping;
- const m=new Mate({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tS:{value:plan},tG:{value:tBruit()},tH:{value:tx('herbe',1,petit?4:8)},tH2:{value:tx('herbe2',1,4)},tV:{value:tx('gravier',1,4)},tB:{value:tx('bitume',1,4)}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=position.xz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tS,tH,tH2,tG,tV,tB;varying vec2 vS;').replace('#include <color_fragment>',`
-{vec3 q=texture2D(tS,vec2((vS.x+${HX}.)/${2*HX}.,(${HY}.-vS.y)/${2*HY}.)).rgb;float n1=texture2D(tG,vS*.031).r,n2=texture2D(tG,vS*.0057+.3).r,n3=texture2D(tG,vS*.23).r;
-vec3 h1=texture2D(tH,vS*.42).rgb,h2=texture2D(tH,vS.yx*.093+.37).rgb,h3=texture2D(tH2,vS*.31).rgb;float v=smoothstep(.27,.46,max(q.r,smoothstep(.40,.66,q.b)*.50)+(n1-.5)*.5+(n3-.5)*.34);
-vec3 he=mix(h1*1.5,h1*h2*17.,.45);he=mix(he,h3*2.1,smoothstep(.50,.74,n2*.62+n3*.38+(1.-q.r)*.12)*.72);he*=.78+.5*n2;
-vec3 gr=texture2D(tV,vS*.55).rgb,bi=texture2D(tB,vS*.31).rgb;vec3 mi=mix(bi*1.30,gr*.62,smoothstep(.35,.8,q.b+(n1-.5)*.2))*(.80+.40*n1);
-he=mix(vec3(dot(he,vec3(.3,.6,.1))),he,.90)*vec3(.60,.74,.52);diffuseColor.rgb=mix(mi,he,v)*(1.-.42*q.g);}`)};m.customProgramCacheKey=()=>'sol5';return m}
-
 // emprises des bâtiments, rangées par case pour toutes les vérifications de voisinage
 export function emprises(M){W.em=[];W.eg=new Map();M.b.forEach((b,bi)=>{const P0=und(b[0]);if(P0.length<3)return;let ar=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;P0.forEach((p,i)=>{const q=P0[(i+1)%P0.length];ar+=p[0]*q[1]-q[0]*p[1];cx+=p[0];cy+=p[1];x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});cx/=P0.length;cy/=P0.length;const f=b[2],eave=f[0]?f[1]-f[2]*f[7]:f[1];if(eave<1.2||Math.abs(cx)>HX||Math.abs(cy)>HY)return;const e={bi,P:ar>0?P0:[...P0].reverse(),area:Math.abs(ar/2),cx,cy,base:b[1]/10-Z0,top:f[1],eave:Math.max(eave,1.9),f};W.em[bi]=e;for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(y0/16);j<=Math.floor(y1/16);j++)hashAdd(W.eg,i*4096+j,e)})}
 // bâtiment sous un point (x, z), autre que « sauf »
@@ -46,7 +38,7 @@ export function mur(x,z,R=6,bas=-1e9){let b=null,bd=R;const n=Math.ceil(R/8);for
 // vrai si un disque de rayon r est libre : ni mur, ni clôture, ni haie, ni tronc, ni poteau
 export function libre(x,z,r,o={}){if(dansBati(x,z))return false;if(mur(x,z,r))return false;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=HK(x+i*8,z+j*8);if(!o.cloture&&W.fence)for(const f of W.fence.get(k)||[])if(segD(f,x,z)<r+.08)return false;for(const t of W.trees.get(k)||[])if(Math.hypot(t[0]-x,t[1]-z)<r+t[2])return false;if(!o.haie)for(const b of W.low.get(k)||[])if(Math.hypot(Math.max(0,Math.abs(x-b[0])-b[2]),Math.max(0,Math.abs(z-b[1])-b[3]))<r)return false}if(!o.boutique)for(const s of W.shops)if(Math.abs(s.x-x)<6&&Math.abs(s.z-z)<6){const a=(x-s.x)*s.nx+(z-s.z)*s.nz,l=Math.abs((x-s.x)*s.nz-(z-s.z)*s.nx);if(a>-1.6&&a<1.4+r&&l<1.3+r)return false}return true}
 
-export async function build(M,plan,petit,etapes,step){W.M=M;emprises(M);const G=W.group,mt=matSol(plan,petit);
+export async function build(M,plan,petit,etapes,step){W.M=M;emprises(M);const G=W.group,mt=matSol(plan,petit,tBruit);
  for(let j=0;j<8;j++)for(let i=0;i<10;i++){const g=new Geo();for(let b=0;b<=32;b++)for(let a=0;a<=32;a++){const x=-HX+i*TS+a*8,y=-HY+j*TS+b*8,h=hAt(x,-y);const dx=hAt(x+8,-y)-hAt(x-8,-y),dy=hAt(x,-y-8)-hAt(x,-y+8);const n=new T.Vector3(-dx/16,1,dy/16).normalize();g.v(x,h,-y,a/32,b/32,n.x,n.y,n.z)}
   for(let b=0;b<32;b++)for(let a=0;a<32;a++){const k=b*33+a;g.i.push(k,k+1,k+34,k,k+34,k+33)}const m=g.mesh(mt);m.receiveShadow=true;m.renderOrder=-5;W.tiles.push({i,j,cx:-HX+(i+.5)*TS,cz:HY-(j+.5)*TS,l:[]});ajoute(W.tiles.length-1,m,1400)}
  {const g=new T.Mesh(new T.RingGeometry(1200,5000,40).rotateX(-Math.PI/2),new Mate({color:0x4c5c38}));g.position.y=-3;G.add(g)}
@@ -61,13 +53,9 @@ function rues(M,G,petit,mt){const blanc3=new T.Color(1,1,1);
  const fins=[];
  const an=petit?6:12,rel=n=>petit?{}:{normalMap:tx(n,0,8),normalScale:new T.Vector2(.9,.9)};
  // chaussée : enrobé photographié, bandes de roulement, bords encrassés, reprises
- const sols=(o,kind)=>{const m=new Mate(o);m.onBeforeCompile=s=>{s.uniforms.tG={value:tBruit()};s.uniforms.uH=U.hor;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vS;'+(kind==1?'attribute vec2 la;varying vec2 vL;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvS=position.xz;'+(kind==1?'vL=la;':''));s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG;uniform vec3 uH;varying vec2 vS;'+(kind==1?'varying vec2 vL;':'')).replace('#include <color_fragment>',`
-#ifdef USE_COLOR
-diffuseColor.rgb*=vColor*1.12;
-#endif
-{float n1=texture2D(tG,vS*.043).r,n2=texture2D(tG,vS*.0091+.4).r,n3=texture2D(tG,vS*.31).r;`+(kind==1?`float x=(vL.x-.5)*vL.y,b=vL.y*.5-abs(x),e=abs(abs(x)-.24*vL.y);vec3 c=diffuseColor.rgb*1.12;c*=.80+.42*n2;c*=1.-.13*exp(-pow((e-.74)/.27,2.))*step(3.5,vL.y);c*=1.-.09*exp(-pow(e/.22,2.));float p=smoothstep(.565,.575,n2*.55+n1*.45);c*=1.-.17*p;c=mix(c*.60+vec3(.012,.011,.009),c,smoothstep(.0,.55,b+(n3-.5)*.34));diffuseColor.rgb=c;`:kind==2?`diffuseColor.a*=smoothstep(.27,.47,n3*.6+n1*.55);diffuseColor.rgb*=.80+.22*n1;`:`diffuseColor.rgb*=(.78+.44*n1)*(.86+.28*n2);`)+`}`).replace('#include <opaque_fragment>',(kind==2?'':`{vec3 vv=normalize(vViewPosition);outgoingLight+=uH*.30*pow(1.-clamp(dot(vv,normalize(vNormal)),0.,1.),6.);}`)+`\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'chau'+kind;return m};
+ const sols=matRue(tBruit);
  const pol=f=>({depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-f,polygonOffsetUnits:-f*2});const tb=tx('bitume',1,an);
- const mats=[sols({color:0xd8d4cc,map:tb,...pol(2)},0),sols({map:tb,...rel('bitume_n'),...pol(3)},1),sols({color:0xf1f0ea,transparent:true,...pol(4)},2)],mB=sols({vertexColors:true,color:0xe6e1d8,map:tx('dalle',1,an),...rel('dalle_n'),side:T.DoubleSide},0),mE=sols({vertexColors:true,color:0xffffff,map:tb,...rel('bitume_n'),side:T.DoubleSide},3),mK=sols({color:0xf2efe8,map:tx('granit',1,4)},0);const gs=W.tiles.map(()=>[new Geo(),new Geo(),new Geo(),new Geo(),new Geo(),new Geo(),new Geo()]);
+ const mats=[sols({color:0xd8d4cc,map:tb,...pol(2)},0),sols({map:tb,...rel('bitume_n'),...pol(3)},1),sols({color:0xf1f0ea,transparent:true,...pol(4)},2)],mB=sols({vertexColors:true,color:0xe6e1d8,map:tx('dalle',1,an),...rel('dalle_n'),side:T.DoubleSide},4),mE=sols({vertexColors:true,color:0xffffff,map:tb,...rel('bitume_n'),side:T.DoubleSide},3),mK=sols({color:0xf2efe8,map:tx('granit',1,4)},0);const gs=W.tiles.map(()=>[new Geo(),new Geo(),new Geo(),new Geo(),new Geo(),new Geo(),new Geo()]);
  M.r.forEach((r,ri)=>{const l=und(r[0]).map(p=>[p[0],-p[1]]);const foot=/Sentier|Escalier|Chemin/.test(r[1]);if(l.length<2)return;const m=l[l.length>>1];if(Math.abs(m[0])>HX-6||Math.abs(m[1])>HY-6)return;const w=(r[2]||(/empierr/.test(r[1])?3.5:4.5))+.7;const R={l,w,name:r[5],imp:r[6],one:r[4],foot,nat:r[1],bt:M.bt[ri]};W.roads.push(R);
   const q=resample(l,3);for(let i=0;i<q.length;i+=2)hashAdd(W.rpts,Math.floor(q[i][0]/32)*4096+Math.floor(q[i][1]/32),[q[i][0],q[i][1],R,i]);
   if(foot||/empierr/.test(r[1]))return;const t=gs[tileOf(m[0],-m[1])];if(!/autoroutier|Bretelle/.test(r[1]))ribbon(t[0],q,-w/2-1.8,w/2+1.8,.03,3,.5);ribbon(t[1],q,-w/2,w/2,.05,3,.8,w);const slab=m[0]>40&&m[0]<175&&m[1]>120&&m[1]<232,KC=slab?[blanc3,blanc3]:[0,1].map(k=>M.tc?new T.Color().setHex(M.tc[ri*2+k],T.SRGBColorSpace):blanc3);

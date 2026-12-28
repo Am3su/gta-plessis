@@ -1,7 +1,8 @@
 // Le froid de décembre : écharpes et bonnets tricotés posés sur les passants, buée qui sort de la bouche au rythme du souffle
 import * as T from 'three';
 import {hiver} from './place.js';
-import {Mate} from './rendu.js';
+import {Mate,PETIT} from './rendu.js';
+import {equipe} from './tenues.js';
 const rd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)},cle=n=>{let k=0;for(const c of n)k=(k*31+c.charCodeAt(0))%9973;return k};
 // ---------- maille : côtes torsadées, relief et couleur
 let mai=null;const maille=()=>{if(mai)return mai;const N=128,mk=f=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),I=g.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=f(x/N,y/N);for(let k=0;k<3;k++)I.data[(y*N+x)*4+k]=v;I.data[(y*N+x)*4+3]=255}g.putImageData(I,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
@@ -27,5 +28,5 @@ void main(){float r=length(v);if(r>1.)discard;float f=n(v*1.7+t.y*7.)*.6+n(v*3.9
 const v=new T.Vector3(),q=new T.Quaternion();
 const souffle=(h,f)=>{if(!B||B.L.length>=N||!h.B?.head||!h.g.visible)return;h.B.head.getWorldPosition(v);h.B.head.getWorldQuaternion(q);const l=h.m.H.levre||[0,.026,.125],p=new T.Vector3(...l).multiplyScalar(h.g.scale.x).applyQuaternion(q).add(v),d=new T.Vector3(0,-.12,1).applyQuaternion(q);B.L.push({p,v:d.multiplyScalar(.42*f),t:0,d:1.1+.6*Math.random(),f,s:Math.random()*9})};
 // à chaque image : L = personnes proches [personne, distance], lum = clarté ambiante
-export function pasFroid(dt,L,lum){if(!hiver||!B)return;for(const[h,d]of L){if(d>11||!h.B)continue;habille(h);const vite=Math.max(0,Math.min(1,(Math.abs(h.v||0)-1.6)/3));h.hal=(h.hal||0)+(vite-(h.hal||0))*Math.min(1,dt*.35);h.sou=(h.sou??Math.random()*3)-dt*(1+1.6*h.hal)*(h.dit||h.bla>0?1.9:1);if(h.sou<=0){h.sou=3.1+Math.random()*.7;h.puf=3}if(h.puf>0&&(h.pud=(h.pud||0)-dt)<=0){h.puf--;h.pud=.13;souffle(h,(.65+.6*h.hal)*(.8+.4*Math.random()))}}
+export function pasFroid(dt,L,lum){for(const[h,d]of L)if(h.B&&d<90){habille(h);if(!PETIT)equipe(h)}if(!hiver||!B)return;for(const[h,d]of L){if(d>11||!h.B)continue;const vite=Math.max(0,Math.min(1,(Math.abs(h.v||0)-1.6)/3));h.hal=(h.hal||0)+(vite-(h.hal||0))*Math.min(1,dt*.35);h.sou=(h.sou??Math.random()*3)-dt*(1+1.6*h.hal)*(h.dit||h.bla>0?1.9:1);if(h.sou<=0){h.sou=3.1+Math.random()*.7;h.puf=3}if(h.puf>0&&(h.pud=(h.pud||0)-dt)<=0){h.puf--;h.pud=.13;souffle(h,(.65+.6*h.hal)*(.8+.4*Math.random()))}}
  const A=B.a.array,C=B.c.array;let n=0;for(let i=B.L.length;i--;){const o=B.L[i];o.t+=dt;if(o.t>o.d){B.L.splice(i,1);continue}o.v.multiplyScalar(Math.exp(-dt*2.6));o.v.y+=dt*.16;o.v.x+=dt*.05;o.p.addScaledVector(o.v,dt)}for(const o of B.L){const k=o.t/o.d;A[n*4]=o.p.x;A[n*4+1]=o.p.y;A[n*4+2]=o.p.z;A[n*4+3]=.030+.15*Math.sqrt(k)*o.f;C[n*2]=.46*o.f*Math.min(1,k*9)*(1-k)*(1-k);C[n*2+1]=o.s+k*.6;n++}B.g.instanceCount=n;B.o.visible=n>0;B.a.needsUpdate=B.c.needsUpdate=true;B.m.uniforms.uL.value.setScalar(lum)}

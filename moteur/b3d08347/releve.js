@@ -3,7 +3,7 @@ import * as T from 'three';
 import {Mate} from './rendu.js';
 import {W,hAt,rnd,col,tileOf,ajoute,inP,pied} from './monde.js';
 import {tx} from './matieres.js';
-import {repere,outils,nappe,pavage} from './monuments.js';
+import {repere,outils,nappe,pavage,facade} from './monuments.js';
 import {Pan} from './bati.js';
 import {MASSIFS,CHAUSSEE,le,D,saisonNoel} from './place.js';
 import {plantes,T1} from './plantes.js';
@@ -29,7 +29,7 @@ export function communal(t){const b0=hAt(90,218)+.12,R=repere(77.3,-230.5,.5597,
  const a=22.3,b=28.3,x0=-.42;f(a,b,2.35,6.95,B,[[25.95,5.35,3.0,.56]],x0);for(const y of[3.55,4.98])bl(a,b,x0-.004,x0+.02,y,.014,Gr);for(const u of[24.2,26.6])bl(u-.006,u+.006,x0-.004,x0+.02,2.35,2.65,Gr);bl(24.4,27.5,x0-.03,x0+.03,5.30,.05,B);
  mur([b,x0],[b,4.6],2.35,6.95,B,{H:7.4});mur([a,3],[a,x0],2.35,6.95,B,{H:7.4});pan([[a,x0,2.35],[b,x0,2.35],[b,4.6,2.35],[a,4.6,2.35]],Bg);bl(a,b,x0-.02,.1,6.95,.04,Gr);
  f(a,23.2,.45,2.35,Nu,[[22.75,.5,.8,1.78]],V);bl(23.2,27.9,V,V+.05,.45,1.9,Ve);bl(27.85,27.9,V,4.6,.45,1.9,Ve);for(let u=23.2;u<27.95;u+=.262)bl(u-.012,u+.012,V-.05,V,.45,1.9,col(176,198,186));for(let v=V;v<4.6;v+=.262)bl(27.9,27.94,v-.012,v+.012,.45,1.9,col(176,198,186));bl(23.2,27.95,V-.06,V+.01,.45,.06,Nu);bl(23.2,27.95,V-.06,V+.01,2.28,.07,Nu);for(const u of[24.4,28.02])pot(u,x0+.28,.46,2.38,.17);
- const T0=[[0,.6],[21.2,.6],[21.2,x0],[b,x0],[b,4.7],[0,4.7]];pan(T0.map(([u,v])=>[u,v,6.9]),col(172,172,170),3,2.2);return{R,b0}}
+ const T0=[[0,.6],[21.2,.6],[21.2,x0],[b,x0],[b,4.7],[0,4.7]];pan(T0.map(([u,v])=>[u,v,6.9]),col(172,172,170),3,2.2);facade(R,-.1,28.3,-.34,.6);facade(R,27.5,28.0,.5,4.6);return{R,b0}}
 // ---------- sols, massifs, bornes, clôture, arbres d'ornement
 export function decorCentre(M,G,petit,{obj,tube}){const k=tileOf(95,-175),k2=tileOf(95,-215),g=new Pan(),GR=col(172,172,166),BL=col(238,238,232);
  ajoute(k,nappe(CHAUSSEE,W.mPave||(W.mPave=pavage(petit)),.085,1.76),620);

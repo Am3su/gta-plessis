@@ -5,10 +5,13 @@ import {W,Z0,hAt,rnd,col,canvas,tileOf,nearRoad,ajoute,inP,pied,libre,HK} from '
 import {OUV} from './facades.js';
 import {img,tx} from './matieres.js';
 import {Pan as Pan3} from './bati.js';
+import {solide} from './objets.js';
 import {communal,decorCentre} from './releve.js';
 import {gymnase,voieVerte,parvis} from './releve2.js';
 export const MON={4949:eglise,6069:mairie,7092:(em,t)=>gymnase(em,t)};
 // repère local : origine, axe u, axe v (à gauche de u) ; tout se construit en (u, v, hauteur)
+// boîte solide posée dans le repère d'un bâtiment, là où sa façade dessinée déborde de l'emprise
+export const facade=(R,u0,u1,v0,v1,h=3)=>{const[x,y]=R.at((u0+u1)/2,(v0+v1)/2);return solide({t:'facade',x,z:-y,y:R.base,h,hx:(u1-u0)/2,hz:(v1-v0)/2,dx:R.ux,dz:-R.uy,m:1e6,seuil:999})};
 export function repere(ox,oy,ux,uy,base){const vx=-uy,vy=ux;return{at:(u,v)=>[ox+ux*u+vx*v,oy+uy*u+vy*v],ux,uy,vx,vy,base}}
 export function outils(R,t){const{at,ux,uy,vx,vy,base}=R;
  // pan de mur de A à B (vu de l'extérieur, A à gauche), avec ses ouvertures

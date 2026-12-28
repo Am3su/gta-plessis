@@ -1,6 +1,6 @@
 // Police : équipage visible dans la voiture, descente, poursuite à pied, extraction du véhicule, menottes, retour à la voiture
 import * as T from 'three';
-import * as A from './acteurs.js';
+import * as A from './acteurs.js';import {longe} from './caisse.js';
 import {W,pied,mur} from './monde.js';
 import {human,joue,mine,parle,empoigne,transite,oubli,charge,POLICE} from './gens.js';
 import {versMonde,versAuto,ecart} from './montee.js';
@@ -18,7 +18,7 @@ export function police(C){const{P}=C;const TR=[];let AR=null,arret=0,tdit=0;cons
   if(C.wanted()>=1&&!C.inside()&&c.cond?.B&&c.vs.pre&&d<(aPied?17:10)&&(aPied||arret>.5)&&!(AR&&aPied)){c.halte=.6;deploie(c);return true}
   if(aPied&&d<22&&d>4){const ta=Math.atan2(P.x-c.x,P.z-c.z),da=ecart(ta-c.a);c.st=Math.max(-.8,Math.min(.8,-da));c.a+=Math.max(-2*dt,Math.min(2*dt,da));c.v+=((d>13?9:0)-c.v)*Math.min(1,dt*2.2);avance(c,dt);c.loose=1;return true}
   return false}
- const avance=(c,dt)=>{c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;const q=A.push(c.x,c.z,.95,0);if(q.hit)c.v*=.93;c.x=q.x;c.z=q.z;c.dt=dt;A.place(c)};const roule=(c,dt,k)=>{if(Math.abs(c.v)>.04){c.v*=Math.exp(-dt*k);avance(c,dt)}else c.v=0};
+ const avance=(c,dt)=>{c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;if(longe(c,dt,A.cars))c.v*=.93;c.dt=dt;A.place(c)};const roule=(c,dt,k)=>{if(Math.abs(c.v)>.04){c.v*=Math.exp(-dt*k);avance(c,dt)}else c.v=0};
  function deploie(c){[[1,c.cond],[-1,c.pass]].forEach(([s,h],i)=>{if(!h?.B)return;const o={x:c.x,z:c.z,a:c.a};MT().sort(o,h,c,s,{vite:1,laisse:1,fin(){const e=A.net.edges.find(q=>q.ok),p={h,e,d:1,s:1,sd:1,x:o.x,z:o.z,a:o.a,v:0,down:0,flee:0,pv:130,et:'police',vole:1,pol:{c,s,mode:'court',vit:0,fat:0,ts:0,k:Math.random()}};A.peds.push(p);if(!i)dit(p,'descend')}})})}
  // ---------- poursuite à pied
  const voit=(x,z,X,Z)=>{const n=Math.ceil(Math.hypot(X-x,Z-z)/1.2);for(let i=1;i<n;i++){const w=mur(x+(X-x)*i/n,z+(Z-z)*i/n,.7);if(w&&w[0]<.45)return false}return true};

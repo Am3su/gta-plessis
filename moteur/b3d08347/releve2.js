@@ -3,7 +3,7 @@ import * as T from 'three';
 import {Mate} from './rendu.js';
 import {W,hAt,rnd,col,canvas,tileOf,ajoute} from './monde.js';
 import {tx} from './matieres.js';
-import {repere,outils,nappe} from './monuments.js';
+import {repere,outils,nappe,facade} from './monuments.js';
 import {Pan} from './bati.js';
 import {VOIE,GYM} from './place.js';
 import {plantes,T1} from './plantes.js';
@@ -47,7 +47,7 @@ function libreSol(x,y){for(const r of W.roads)if(!r.foot&&Math.abs(r.l[0][0]-x)<
 // ---------- gymnase Marie-Marvingt : ossature et bardage de bois brûlé, socle de béton, halle derrière un corps bas ; u le long de l'entrée, v vers l'intérieur
 let mBois=null;const bois=petit=>mBois||(mBois=(()=>{const f=(g,w,h,rel)=>{const n=14;for(let i=0;i<n;i++){const y=i*h/n,H=h/n;for(let k=0;k<4;k++){const x=k*w/4,v=rnd(i*7+k*3.1),c=[142+56*v,100+38*v,74+26*v];g.fillStyle=rel?`rgb(${200+30*v|0},${200+30*v|0},${200+30*v|0})`:`rgb(${c.map(q=>q|0)})`;g.fillRect(x,y+H*.10,w/4,H*.74)}g.fillStyle=rel?'#101010':'#2a1d15';g.fillRect(0,y+H*.84,w,H*.26);if(!rel){g.fillStyle='rgba(255,226,196,.10)';g.fillRect(0,y+H*.10,w,H*.10);for(let q=0;q<26;q++){g.strokeStyle=`rgba(20,12,8,${.10+.25*rnd(q+i)})`;g.lineWidth=.8;const Y=y+H*(.14+.66*rnd(q*.3+i)),X=rnd(q*.7+i*3)*w;g.beginPath();g.moveTo(X,Y);g.lineTo(X+40+120*rnd(q),Y+(rnd(q+.4)-.5)*2);g.stroke()}}}if(!rel)for(let i=0;i<46;i++){g.fillStyle=`rgba(${rnd(i)>.5?'206,186,160':'20,14,10'},.05)`;g.beginPath();g.ellipse(rnd(i*.3)*w,rnd(i*.7)*h,60,120,0,0,7);g.fill()}};const t=canvas(1024,512,(g,w,h)=>f(g,w,h,0)),b=canvas(1024,512,(g,w,h)=>f(g,w,h,1));b.colorSpace=T.NoColorSpace;for(const q of[t,b]){q.wrapS=q.wrapT=T.RepeatWrapping;q.anisotropy=petit?4:12}return new Mate({map:t,...(petit?{}:{bumpMap:b,bumpScale:2.4}),roughness:.82,side:T.DoubleSide})})());
 export function gymnase(em,t){const petit=/fluide/.test(location.search)&&matchMedia('(pointer:coarse)').matches,b0=hAt(-108,220)+.04;em.top=6.2;const R=repere(GYM[0],GYM[1],GYM[2],GYM[3],b0),{mur,bloc,pan}=outils(R,t),PO=col(132,112,92),BT=col(206,205,198),NU=col(24,26,30),ZI=col(92,97,103),k=tileOf(-120,250),w=new Pan(),BL=col(255,255,255);
- const LU=40.7,LV=47,TV=2.2,PW=4.4,hs=u=>6.7-1.9*Math.min(1,u/15.4),hv=v=>6.7-1.7*Math.min(1,v/33);
+ facade(R,4.4,40.7,-.28,.2);facade(R,-.31,.1,0,47);const LU=40.7,LV=47,TV=2.2,PW=4.4,hs=u=>6.7-1.9*Math.min(1,u/15.4),hv=v=>6.7-1.7*Math.min(1,v/33);
  // pan de bardage de (u0,v0) à (u1,v1), haut variable
  const bar=(A,B,y0,ya,yb)=>{const p=R.at(...A),q=R.at(...B),L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[(q[1]-p[1])/L,(q[0]-p[0])/L],i=[[p,y0,0],[q,y0,L],[q,yb,L],[p,ya,0]].map(([P,Y,s])=>w.v(P[0],b0+Y,-P[1],n[0],0,n[1],BL,s/2.6,Y/1.3));w.q(...i)};
  const pot=(u,v,h,a=.08,b=.17,y=.22)=>bloc(u,v,y,a,b,h-y,PO);

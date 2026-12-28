@@ -1,6 +1,6 @@
 // Monter et descendre : approche, main sur la poignée, portière, jambe, assise ; conducteur sorti de force ; deux-roues enjambés
 import * as T from 'three';
-import * as A from './acteurs.js';
+import * as A from './acteurs.js';import {fond,fondAutos} from './caisse.js';
 import {pied,mur,inBuilding} from './monde.js';
 import {transite,empoigne,mine,joue} from './gens.js';
 const mix=(a,b,t)=>a+(b-a)*t,sm=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};export const ecart=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -26,7 +26,7 @@ export function montees(C){const L=[],PO=new Map(),{P}=C;
  // ---------- sortie
  function sort(o,h,c,s,op={}){if(!h?.B)return op.fin?.();const q={o,h,c,s,op,et:c.vs.deux?'demonte':'ouvreI',t:0,vs:0,g:'out'};if(!c.vs.deux)q.r=rep(c,s);L.push(q);return q}
  const assis=(c,h,s)=>{const H=c.vs.H;h.un=null;h.o.vol=H.vol;h.o.rv=H.rv;h.o.vz=H.vol[2]-H.siege[2];h.o.siege=H.siege[1]-.13;h.pose='volant';h.mainlibre=s>0?0:3;const e=Math.min(1,(c.s.H-.10-H.siege[1]+.13)/(1.02*(h.m.H?.h||1.75)/1.75));return Math.min(1,e)};
- const roule=(c,dt,k)=>{if(Math.abs(c.v)<.05){c.v=0;return}c.v*=Math.exp(-dt*k);const x=c.x+Math.sin(c.a)*c.v*dt,z=c.z+Math.cos(c.a)*c.v*dt,q=A.push(x,z,.9,0);if(!q.hit){c.x=x;c.z=z}else c.v=0;c.dt=dt;A.place(c)};
+ const roule=(c,dt,k)=>{if(Math.abs(c.v)<.05){c.v=0;return}c.v*=Math.exp(-dt*k);const x=c.x,z=c.z;c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;if(Math.max(fond(c),fondAutos(c,A.cars))>Math.max(.03,fond(c,x,z),fondAutos(c,A.cars,x,z))+.002){c.x=x;c.z=z;c.v=0}c.dt=dt;A.place(c)};
  function pas(dt){pasPortes(dt);for(let i=L.length;i--;){const q=L[i];if(q.fini||q.c.gone||q.h.fin){L.splice(i,1);if(!q.fini)q.op.rate?.();continue}q.t+=dt;q.vs=0;const{o,h,c,s}=q,moi=o==P;
   if(q.et=='va'){roule(c,dt,2.6);if(marche(q,dt,moi?(q.op.vite?4.6:2.7):q.op.vite?4.4:2.2)||q.t>4.5){if(q.t>4.5){const but=c.vs.deux?[.46,-.2]:q.r.pied;[o.x,o.z]=versMonde(c,...but)}q.et=c.vs.deux?(c.tombe?'releve':'enjambe'):'ouvre';q.t=0;q.init=0}place(o,h)}
   else if(q.et=='ouvre'){o.a+=ecart(q.cap-o.a)*Math.min(1,dt*12);if(!q.init){q.init=1;tienPoignee(q,()=>sm(q.t,0,.22)*(1-sm(q.t,.62,.85)))}if(q.t>.22&&!q.po){q.po=1;portiere(c,s,1)}if(q.t>.3){const[X,Z]=versMonde(c,s*(q.r.u.w+.58),q.r.zp-.30);o.x+=(X-o.x)*Math.min(1,dt*6);o.z+=(Z-o.z)*Math.min(1,dt*6)}place(o,h);if(q.t>.78){h.haut=null;q.t=0;q.init=0;if(s>0&&q.op.victime){q.et='tire'}else q.et='assoit'}}

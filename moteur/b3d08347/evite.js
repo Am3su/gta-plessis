@@ -1,6 +1,7 @@
 // Contourner au lieu de traverser : chaque véhicule calcule la place qu'il occupera sur les prochains mètres (rectangle orienté),
 // choisit l'écart qui passe, attend celui d'en face, recule s'il n'a pas la place de braquer. Commun aux voitures et au bus.
-export const gab=b=>b.vs.deux?[b.tombe?.75:b.s.L/2,b.tombe?.62:.30]:[b.s.L/2,b.s.Wd/2];
+// (un deux-roues debout occupe aussi la largeur de son guidon)
+export const gab=b=>b.vs.deux?[b.tombe?.75:b.s.L/2,b.tombe?.62:Math.min(.42,Math.max(.26,b.s.Wd/2))]:[b.s.L/2,b.s.Wd/2];
 // recouvrement de deux rectangles : profondeur la plus faible, 0 s'ils sont séparés ; m : marge
 export function recouvre(x,z,s,k,L,W,b,m=0){const X=b.x-x,Z=b.z-z,[bl,bw]=gab(b);const R=L+W+bl+bw+m;if(X>R||X<-R||Z>R||Z<-R)return 0;const S=Math.sin(b.a),K=Math.cos(b.a),c=Math.abs(s*S+k*K),d=Math.abs(s*K-k*S);const e1=L+bl*c+bw*d+m-Math.abs(X*s+Z*k);if(e1<=0)return 0;const e2=W+bl*d+bw*c+m-Math.abs(X*k-Z*s);if(e2<=0)return 0;const e3=bl+L*c+W*d+m-Math.abs(X*S+Z*K);if(e3<=0)return 0;const e4=bw+L*d+W*c+m-Math.abs(X*K-Z*S);if(e4<=0)return 0;return Math.min(e1,e2,e3,e4)}
 // axe de sortie le plus court, de b vers a

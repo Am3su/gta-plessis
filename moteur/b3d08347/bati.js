@@ -134,7 +134,7 @@ export function clotures(M,G,petit){W.fence=new Map();const reg=(x0,z0,x1,z1,h)=
   let parts=[[0,L,0]];if(L>5.2){const g0=1+rnd(fi)*(L-5.2);parts=[[0,g0,0],[g0,g0+3.1,1],[g0+3.1,L,0]]}
   const mix=!haie&&(Math.hypot((px+qx)/2-257,(py+qy)/2-144)<150?rnd(k+.71)<.7:rnd(k+.71)<.10);
   for(const[a,b,gate]of parts){if(b-a<.25)continue;const N=Math.max(1,Math.ceil((b-a)/5));for(let i=0;i<N;i++){const u=a+(b-a)*i/N,v=a+(b-a)*(i+1)/N,p=[px+dx*u,py+dy*u],q=[px+dx*v,py+dy*v],b0=hAt(p[0],-p[1]),b1=hAt(q[0],-q[1]);
-   if(gate){pan(t.g,p,q,b0,b1,.06,Math.min(1.7,H+.05),5,v-u,cg);for(const e of[p,q])t.m.bloc(e[0],hAt(e[0],-e[1])-.2,-e[1],dx,-dy,.17,.17,Math.min(1.7,H+.05)+.35,c,.2,.2);continue}
+   if(gate){pan(t.g,p,q,b0,b1,.06,Math.min(1.7,H+.05),5,v-u,cg);for(const e of[p,q]){t.m.bloc(e[0],hAt(e[0],-e[1])-.2,-e[1],dx,-dy,.17,.17,Math.min(1.7,H+.05)+.35,c,.2,.2);solide({t:'pilier',x:e[0],z:-e[1],y:hAt(e[0],-e[1]),h:Math.min(1.7,H+.05)+.15,hx:.19,hz:.19,dx,dz:-dy,m:1e6,seuil:999})}continue}
    if(haie){t.h.push([p,q,H]);continue}
    if(mix){const Cr=col(238,230,212);mur(t.m,p,q,dx,dy,b0,b1,.62,Cr);pan(t.g,p,q,b0,b1,.70,1.62,7,v-u,BL);const e=.09,p2=[p[0]+dy*e,p[1]-dx*e],q2=[q[0]+dy*e,q[1]-dx*e];if(rnd(k+.33)<.75)pan(t.g,p2,q2,b0,b1,.68,2.05,6,v-u,BL);continue}
    if(r<.12){mur(t.m,p,q,dx,dy,b0,b1,H,c);continue}const hm=r<.3?.25:H<1.3?.45:.62;mur(t.m,p,q,dx,dy,b0,b1,hm,c);const row=r<.42?0:r<.62?1:r<.76?2:r<.88?3:4;pan(t.g,p,q,b0,b1,hm+.07,H,row,v-u,BL);if(row==2&&rnd(k+.9)<.7)t.h.push([p,q,H+.15,.55])}}

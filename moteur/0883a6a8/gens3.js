@@ -1,5 +1,6 @@
 // Habitants de troisième génération : corps, vêtements cousus et mèches séparés, trois niveaux de détail, une seule planche de peau pour toute la ville
 // Corps, visages et habits : Microsoft Rocketbox (licence MIT), contours adoucis, expressions, grain de peau et tissus refaits pour ce jeu.
+import {enOmbre} from './allege.js';
 import * as T from 'three';
 import {serre,decode} from './serre.js';
 import {allege} from './monde.js';
@@ -112,4 +113,4 @@ export function habille(h,m,l,o){const q=m.g3,C=m.H.coul,n=niveau(h,9),pal=o.moi
  const N=q.niv[n],sk=new T.Skeleton(l),mk=(g,a)=>{const k=new T.SkinnedMesh(g,[a]);k.bind(sk,q.lie);k.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.5);k.castShadow=k.receiveShadow=true;k.morphTargetInfluences=null;return k};
  const k=mk(N.c,M[0]),a=mk(N.t,M[1]),b=mk(N.m||N.c,M[2]),p=mk(N.p||N.m||N.c,M[2]);p.visible=!!N.p;b.visible=!!N.m;p.castShadow=false;if(ph)b.castShadow=false;else b.customDepthMaterial=ombreMeches();b.morphTargetInfluences=k.morphTargetInfluences=p.morphTargetInfluences=new Array(12).fill(0);h.nv=n;h.ex=[a,b,p];h.prop=cle?null:M;return k}
 export const niveau=(h,d)=>h.o.moi&&d<30?0:d<(PETIT?2.5:TOUCH?4:6)?0:d<(PETIT?9:TOUCH?15:24)?1:2;
-export function detail(h,d){const n=niveau(h,d);if(LEG&&!n&&(h.o.moi||d<(TOUCH?4:6))&&h.m.H.photo)affine('g'+h.m.n,h.m.g3.mq.slice(0,4),h.m.g3.fin||(h.m.g3.fin=['_t','_tn','_c','_cn'].map(k=>DOS+h.m.n+k+'.webp'+V)),TOUCH?7:16,PRES3);if(n==h.nv)return n;h.nv=n;const N=h.m.g3.niv[n];h.k.geometry=N.c;h.ex[0].geometry=N.t;if(N.m)h.ex[1].geometry=N.m;const p=h.ex[2];if(p.visible=!!N.p)p.geometry=N.p;return n}
+export function detail(h,d){const n=niveau(h,d);if(LEG&&!n&&(h.o.moi||d<(TOUCH?4:6))&&h.m.H.photo)affine('g'+h.m.n,h.m.g3.mq.slice(0,4),h.m.g3.fin||(h.m.g3.fin=['_t','_tn','_c','_cn'].map(k=>DOS+h.m.n+k+'.webp'+V)),TOUCH?7:16,PRES3);if(n<2){const O=h.m.g3.niv[n+1];enOmbre(h.k,O.c);enOmbre(h.ex[0],O.t)}if(n==h.nv)return n;h.nv=n;const N=h.m.g3.niv[n];h.k.geometry=N.c;h.ex[0].geometry=N.t;if(N.m)h.ex[1].geometry=N.m;const p=h.ex[2];if(p.visible=!!N.p)p.geometry=N.p;return n}

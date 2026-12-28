@@ -2,7 +2,8 @@
 // animés par leurs captures de mouvement, plus quelques gestes de Carnegie Mellon University (mocap.cs.cmu.edu, NSF EIA-0196217)
 import * as T from 'three';
 import {hiver} from './place.js';
-import {serre as serreTx} from './serre.js';
+import {serre as serreTx,decode} from './serre.js';
+const lireTx=u=>decode(u).then(im=>{const t=new T.Texture(im);t.needsUpdate=true;return t});
 import {G3,lis,habille,detail,DIR as DIR3} from './gens3.js';
 const M=new Map();
 const HO=['karim','paul','rene','minh','yao','lucas','jo','hugo',...(G3.size?[]:['marc']),'kenji','bruno','theo','ali','victor','antoine','julien','seydou','denis','pierre','tuan','max','said','gerard','loic','omar','yves','sacha','ouvrier','ouvrier2',...(G3.size?['plomb']:[])],FE=['lea','awa','lin','sarah','nadia','chloe','fatou','claire','ginette','samira','odette','emma','julie','manon','laura','sophie','anne','camille','elise','mei',...(G3.size?['helene']:[])];
@@ -26,7 +27,7 @@ function repere(m){const H=m.H;
  m.os=OS;const fin={upperarm01:'lowerarm01',lowerarm01:'wrist',upperleg01:'lowerleg01',lowerleg01:'foot'};const C=OS.map(o=>{let[b,s]=o.split('.');if(b=='wrist'||/^f\d/.test(b))b='lowerarm01';if(!fin[b])return null;return Qn().setFromUnitVectors(h(fin[b]+'.'+s).sub(h(b+'.'+s)).normalize(),new T.Vector3().fromArray(MV.dir[b+'.'+s]).normalize())});m.C=C;m.CI=OS.map(o=>{const p=H.par[H.bones.indexOf(o)];const c=p<0?null:C[OS.indexOf(H.bones[p])];return c?c.clone().invert():null});}
 function charge3(n){const m={n,ok:0,uh:{}};M.set(n,m);m.p=Promise.all([lis(n),mouv()]).then(([g])=>{m.g3=g;m.H=g.H;m.geo=[g.surface,g.surface];repere(m);m.ok=1;return m});m.p=m.p.catch(e=>{console.warn('habitant',n,e);G3.delete(n);M.delete(n);const v=charge(/^(jog|plomb)/.test(n)?'lucas':/^helene/.test(n)?'claire':n);return v.p.then(()=>Object.assign(m,v))});return m}
 // ---------- chargement d'une personne
-export function charge(n){if(M.has(n))return M.get(n);if(G3.has(n))return charge3(n);const m={n,ok:0},base=/^stef\d$/.test(n)?'stef':n,tl=f=>new T.TextureLoader().loadAsync(`gens/${f}?g=6`);M.set(n,m);m.p=Promise.all([fetch(`gens/${base}.bin?g=6`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),tl(n+(petit&&!/^stef/.test(n)?petit==2?'_m':'_p':'')+'.webp'),tl(base+(petit==1&&!/^stef/.test(n)?'_np':'_n')+'.webp'),mouv()]).then(([b,t,tn])=>{
+export function charge(n){if(M.has(n))return M.get(n);if(G3.has(n))return charge3(n);const m={n,ok:0},base=/^stef\d$/.test(n)?'stef':n,tl=f=>lireTx(`gens/${f}?g=6`);M.set(n,m);m.p=Promise.all([fetch(`gens/${base}.bin?g=6`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),tl(n+(petit&&!/^stef/.test(n)?petit==2?'_m':'_p':'')+'.webp'),tl(base+(petit==1&&!/^stef/.test(n)?'_np':'_n')+'.webp'),mouv()]).then(([b,t,tn])=>{
  const hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const tk=(C,k)=>{const a=new C(b,o,k);o+=Math.ceil(a.byteLength/4)*4;return a};
  const q=tk(Uint16Array,H.m*3),u=tk(Uint16Array,H.m*2),nr=tk(Int8Array,H.m*3),si=tk(Uint8Array,H.m*4),sw=tk(Uint8Array,H.m*4);const p=new Float32Array(H.m*3);for(let i=0;i<p.length;i++)p[i]=q[i]/65535*H.R+H.lo[i%3];
  const at={position:new T.BufferAttribute(p,3),uv:new T.BufferAttribute(u,2,true),normal:new T.BufferAttribute(nr,3,true),skinIndex:new T.BufferAttribute(si,4),skinWeight:new T.BufferAttribute(sw,4,true)};
@@ -95,7 +96,7 @@ vec2 e=(tN.xy*2.-1.)*(gPeau>.5?mix(.9,1.05,gHd):1.18);e*=1.-gOeil;if(gMan>.5){ve
   #include <opaque_fragment>`)};x.customProgramCacheKey=()=>'gens12'+a+petit+hiver;return x};
  return[f(0,null),f(1,{side:T.DoubleSide,alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})]}
 // visage en haute définition : chargé quand on s'approche, libéré quand on s'éloigne
-const HDS=new Set();function hd(m,moi){m.vu=performance.now();if(m.hd)return;m.hd=1;const bn=/^stef\d$/.test(m.n)?'stef':m.n,l=(f,s)=>new T.TextureLoader().loadAsync(`gens/hd/${f}.webp?g=1`).then(t=>{if(s)t.colorSpace=T.SRGBColorSpace;return serreTx(t)});
+const HDS=new Set();function hd(m,moi){m.vu=performance.now();if(m.hd)return;m.hd=1;const bn=/^stef\d$/.test(m.n)?'stef':m.n,l=(f,s)=>lireTx(`gens/hd/${f}.webp?g=1`).then(t=>{if(s)t.colorSpace=T.SRGBColorSpace;return serreTx(t)});
  Promise.all([l(bn+(petit==1&&!moi?'_p':''),1),l(bn+'_n')]).then(([a,b])=>{a.colorSpace=T.SRGBColorSpace;a.anisotropy=petit==1?2:8;b.anisotropy=petit==1?1:4;const U=m.uh;U.tHd.value=a;U.tHn.value=b;U.uHd.value=1;HDS.add(m);const N=petit?6:12;if(HDS.size>N){const v=[...HDS].filter(x=>x!=m&&!/^stef/.test(x.n)).sort((x,y)=>x.vu-y.vu)[0];if(v&&performance.now()-v.vu>4e3){v.uh.uHd.value=0;v.uh.tHd.value.dispose();v.uh.tHn.value.dispose();v.uh.tHd.value=v.uh.tHn.value=V0;v.hd=0;HDS.delete(v)}}}).catch(()=>{m.hd=2})}
 // ---------- visage : mimique passagère, parole, clignements ; chaque muscle rejoint sa cible en douceur
 const EX_=['cligne','sourire','ouvre','rond','colere','surprise','degout','peine','etire','ferme','sourcils','plisse'];

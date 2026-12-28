@@ -15,7 +15,7 @@ export function moinsDeFeuilles(g,n){const ix=g.index.array,aB=g.attributes.aB.a
 
 // une matière jamais vue ne fige plus l'image : la puce la prépare en parallèle, l'objet apparaît quelques images plus tard, déjà prêt
 export function sansArret(ren,sc){const o=ren.renderBufferDirect,F=new Map(),S={actif:false,n:0};const cle=(m,ob,ge)=>{const c=ge.attributes.color,rt=ren.getRenderTarget();return m.side*512+((ob.isInstancedMesh?1:0)|(ob.instanceColor?2:0)|(ob.isSkinnedMesh?4:0)|(ge.morphAttributes.position?8:0)|(c?c.itemSize==4?32:16:0)|(ge.attributes.uv1?64:0)|(rt?rt.texture.colorSpace?256:128:0))};
- ren.renderBufferDirect=function(cam,scene,ge,m,ob,gr){if(!S.actif||scene!==sc||!m.isMeshStandardMaterial)return o.call(ren,cam,scene,ge,m,ob,gr);const k=cle(m,ob,ge),v=m._vus;if(v&&v.includes(k))return o.call(ren,cam,scene,ge,m,ob,gr);
+ ren.renderBufferDirect=function(cam,scene,ge,m,ob,gr){if(scene!==sc||!m.isMeshStandardMaterial)return o.call(ren,cam,scene,ge,m,ob,gr);const k=cle(m,ob,ge),v=m._vus;if(!S.actif){if(!v)m._vus=[k];else if(!v.includes(k))v.push(k);return o.call(ren,cam,scene,ge,m,ob,gr)}if(v&&v.includes(k))return o.call(ren,cam,scene,ge,m,ob,gr);
   let e=F.get(m);if(!e||e.k!==k){if(e&&!e.p)return;F.set(m,e={k,ob,cam,rt:ren.getRenderTarget(),t:performance.now(),p:null});return}
   if(e.p&&(e.p.isReady()||performance.now()-e.t>1500)){(m._vus=m._vus||[]).push(k);if(m._vus.length>8)m._vus.shift();F.delete(m);return o.call(ren,cam,scene,ge,m,ob,gr)}};
  // entre deux images : lance la préparation de ce qui attend, sans attendre le résultat

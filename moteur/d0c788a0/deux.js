@@ -6,7 +6,7 @@ import {LUM} from './voitures.js';
 import {U} from './monde.js';
 import {REFLET,VERNIS} from './matieres.js';
 import {CINE,affine} from './rendu.js';
-import {serre} from './serre.js';
+import {serre,decode as image} from './serre.js';
 // m maillage ; selle [y,z], repose-pieds [x,y,z], poignées [x,y,z], inclinaison du buste
 export const DEUX={
  velo:{m:'hollandais',n:'Vélo hollandais',e:'à la force des jambes',ch:.4,v:25,kg:19,w:0,p:4,g:'velo',am:1.4,siege:[.925,-.31],pied:null,main:[.235,1.083,.115],buste:.02},
@@ -22,7 +22,7 @@ for(const k in DEUX){const c=DEUX[k],m=MD[c.m];if(!m)continue;const a=m.bb[0],b=
 const TEL=matchMedia('(pointer:coarse)').matches||/[?&]tel/.test(location.search);
 // ---------- chargement
 const MO={},VIDE=new T.BufferGeometry();VIDE.setAttribute('position',new T.Float32BufferAttribute([0,0,0],3));VIDE.setAttribute('normal',new T.Float32BufferAttribute([0,1,0],3));VIDE.setAttribute('uv',new T.Float32BufferAttribute([0,0],2));VIDE.setAttribute('aX',new T.Float32BufferAttribute([0,1],2));VIDE.boundingSphere=new T.Sphere(new T.Vector3(),.1);
-const image=async u=>{const im=new Image();im.src=u;await im.decode();return im};
+
 function charge(k){if(MO[k])return MO[k].p;const m=MO[k]={ok:0,att:[]};return m.p=(async()=>{const q=TEL?'p':'';const[r,...I]=await Promise.all([fetch('deux/'+k+'.bin').then(r=>{if(!r.ok)throw k;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}),...['d','m','n'].map(t=>image(`deux/${k}_${t}${q}.webp`))]);
   const n=new DataView(r).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(r,4,n))),o=4+n;const geo=d=>{const g=new T.BufferGeometry(),P=new Int16Array(r,o+d.p,d.v*4),N=new Int8Array(r,o+d.n,d.v*4),p=new Float32Array(d.v*3),x=new Float32Array(d.v*2);for(let i=0;i<d.v;i++){for(let c=0;c<3;c++)p[i*3+c]=P[i*4+c]/8000;x[i*2]=N[i*4+3];x[i*2+1]=P[i*4+3]/8000}g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(N,4),3,0,true));g.setAttribute('aX',new T.BufferAttribute(x,2));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(r,o+d.u,d.v*2),2,true));g.setIndex(new T.BufferAttribute(new Uint16Array(r,o+d.x,d.i),1));g.computeBoundingSphere();return g};
   m.g={};for(const c in H.p)m.g[c]=H.p[c].map(geo);const tx=(i,s)=>{const t=new T.Texture(I[i]);t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.flipY=false;t.anisotropy=TEL?4:8;t.needsUpdate=true;return serre(t)};m.t=await Promise.all([tx(0,1),tx(1),tx(2)]);m.ok=1;for(const f of m.att.splice(0))f();return m})().catch(e=>{console.warn('deux-roues',k,e);delete MO[k];throw e})}

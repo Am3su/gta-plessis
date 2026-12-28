@@ -14,7 +14,7 @@ export const CINE=ci==1,RATE=ci==-1,PETIT=TOUCH&&!CINE;
 // qualité « ultra » : d'office sur un ordinateur puissant et sur un iPhone récent ; plus de rayons, plus de végétation, plus loin ; l'écran d'accueil permet de changer
 export const ULTRA=!PETIT&&(()=>{if(/[?&]ultra/.test(location.search))return true;let q=null;try{q=localStorage.getItem('plessis-image')}catch(e){}if(q=='ultra')return true;if(q=='cine')return false;if(TOUCH)return!q&&GEN>2;try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info'),n=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'';g.getExtension('WEBGL_lose_context')?.loseContext();return/Apple|RTX|RX ?[67]\d{3}|RX ?9\d{3}|Radeon Pro|Arc/.test(n)}catch(e){return false}})();
 export const PRES=PETIT?27:ULTRA?TOUCH?40:58:CINE?36:52,LOIN=TOUCH?170:270;
-const RTN=ULTRA?TOUCH?30:44:TOUCH?18:30,RTR=ULTRA?'.55':TOUCH?'.32':'.45',RTC=ULTRA?'1.11':TOUCH?'1.24':'1.15',GD=ULTRA?5:3,GS=ULTRA?8:5,RVN=ULTRA?TOUCH?20:28:14,RVO=ULTRA?8:5;
+const NB=ULTRA&&!TOUCH?12:8,NF=ULTRA&&!TOUCH?24:14,RTN=ULTRA?TOUCH?22:44:TOUCH?18:30,RTR=ULTRA?'.55':TOUCH?'.32':'.45',RTC=ULTRA?TOUCH?'1.17':'1.11':TOUCH?'1.24':'1.15',GD=ULTRA?TOUCH?3:5:3,GS=ULTRA?TOUCH?7:8:5,RVN=ULTRA?TOUCH?20:28:14,RVO=ULTRA?8:5;
 // ---------- réglages communs à toutes les matières : occlusion et lumière rebondie de l'image précédente, eau au sol
 const vide1=(r,g,b,a)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,a]),1,1);t.needsUpdate=true;return t};
 export const GL={zgA:{value:vide1(0,0,0,255)},zgB:{value:vide1(255,255,255,255)},zgM:{value:new T.Matrix4()},zgK:{value:new T.Vector4()},zgE:{value:new T.Vector4()},zgH:{value:vide1(0,0,0,255)},zgG:{value:[0,1,2,3].map(()=>new T.Vector4())},zgW:{value:vide1(255,0,0,0)},zgX:{value:new T.Vector4(0,1,0,0)},zgY:{value:new T.Vector4()},zgZ:{value:new T.Vector4()}};
@@ -73,7 +73,7 @@ const IGN='float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,
  // lumière du ciel à l'ombre : moins bleue, comme l'œil et l'appareil photo la corrigent
  {const a='iblIrradiance += getIBLIrradiance( geometryNormal );';if(C.lights_fragment_maps.includes(a))C.lights_fragment_maps=C.lights_fragment_maps.replace(a,'{vec3 qi=getIBLIrradiance(geometryNormal);iblIrradiance+=mix(qi,vec3(dot(qi,vec3(.27,.62,.11))),.56);}');else console.warn('lumière du ciel : version de three inattendue');
   // une matière rugueuse ne renvoie pas un ciel bleu pur : ses creux se font de l'ombre et mêlent le ciel aux façades
-  const b='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );';if(C.lights_fragment_maps.includes(b))C.lights_fragment_maps=C.lights_fragment_maps.replace(b,'{vec3 qr=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);float kr=smoothstep(.35,.85,material.roughness);radiance+=mix(qr,vec3(dot(qr,vec3(.27,.62,.11))),.65*kr)*(1.-.35*kr);\n#if defined( STANDARD ) && !defined( SANS_RAYON )\nif(zgK.w>.5&&zEau<.3&&material.roughness<'+RTR+'){vec4 rt=rtLance(-vViewPosition,reflect(-geometryViewDir,geometryNormal),material.roughness);radiance=mix(radiance,rt.rgb,rt.a*(1.-smoothstep('+RTR+'*.7,'+RTR+',material.roughness)));}\n#endif\n}')}
+  const b='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );';if(C.lights_fragment_maps.includes(b))C.lights_fragment_maps=C.lights_fragment_maps.replace(b,'{vec3 qr=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);float kr=smoothstep(.35,.85,material.roughness);radiance+=mix(qr,vec3(dot(qr,vec3(.27,.62,.11))),.65*kr)*(1.-.35*kr);\n#if defined( STANDARD ) && !defined( SANS_RAYON )\n{float kf=1.;'+(TOUCH?'if(material.roughness>.2){vec3 f0=material.specularColor;float x=1.-saturate(dot(geometryNormal,geometryViewDir));kf=smoothstep(.05,.10,mix(max(f0.r,max(f0.g,f0.b)),1.,x*x*x*x*x));}':'')+'if(kf>.0&&zgK.w>.5&&zEau<.3&&material.roughness<'+RTR+'){vec4 rt=rtLance(-vViewPosition,reflect(-geometryViewDir,geometryNormal),material.roughness);radiance=mix(radiance,rt.rgb,rt.a*kf*(1.-smoothstep('+RTR+'*.7,'+RTR+',material.roughness)));}}\n#endif\n}')}
  C.lights_pars_begin=C.lights_pars_begin+`
 #ifndef GI_DEF
 #define GI_DEF
@@ -104,10 +104,10 @@ float nuages(vec2 q){float n=bN(q*5.)*.62+bN(q*11.+7.)*.26+bN(q*29.)*.12;return 
 // pénombre : nette au contact, douce à mesure que l'objet s'éloigne du sol, comme sous un vrai soleil
 float ombreFine(sampler2D m,float bias,vec3 p){p.z+=bias;if(p.z>1.)return 1.;vec3 dx=dFdx(p),dy=dFdy(p);float de=dx.x*dy.y-dx.y*dy.x;vec2 g=abs(de)>1e-14?vec2(dy.y*dx.z-dx.y*dy.z,dx.x*dy.z-dy.x*dx.z)/de:vec2(0.);float gl=length(g),gm=${(PRES*2/410*2.2).toFixed(4)};if(gl>gm)g*=gm/gl;
  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+zgK.y*5.588238,vec2(.06711056,.00583715))))*6.2831853,s=0.,n=0.;const float U=${(1/(PRES*2)).toFixed(6)};
- for(int i=0;i<${ULTRA?12:8};i++){float a=j+float(i)*2.39996,r=sqrt((float(i)+.5)/${ULTRA?12:8}.)*.30*U;vec2 o=vec2(cos(a),sin(a))*r;float d=unpackRGBAToDepth(texture2D(m,p.xy+o));if(d<p.z+min(0.,dot(g,o))-.00012){s+=d;n+=1.;}}
- if(n<.5)return 1.;float r=clamp((p.z-s/n)*410.*.0125,.020,.30)*U,q=0.;
- for(int i=0;i<${ULTRA?24:14};i++){float a=j+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*r*sqrt((float(i)+.5)/${ULTRA?24:14}.);q+=step(p.z+clamp(dot(g,o),-.0014,.0014)-r*.10,unpackRGBAToDepth(texture2D(m,p.xy+o)));}
- return q/${ULTRA?24:14}.;}
+ for(int i=0;i<${NB};i++){float a=j+float(i)*2.39996,r=sqrt((float(i)+.5)/${NB}.)*.30*U;vec2 o=vec2(cos(a),sin(a))*r;float d=unpackRGBAToDepth(texture2D(m,p.xy+o));if(d<p.z+min(0.,dot(g,o))-.00012){s+=d;n+=1.;}}
+ if(n<.5)return 1.;if(n>${NB}.-.5)return 0.;float r=clamp((p.z-s/n)*410.*.0125,.020,.30)*U,q=0.;
+ for(int i=0;i<${NF};i++){float a=j+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*r*sqrt((float(i)+.5)/${NF}.);q+=step(p.z+clamp(dot(g,o),-.0014,.0014)-r*.10,unpackRGBAToDepth(texture2D(m,p.xy+o)));}
+ return q/${NF}.;}
 #endif
 `}}
 // matière mate : éclairage physique complet sur ordinateur, version légère sur téléphone

@@ -58,12 +58,16 @@ function blocs(im,{retourne,srgb,alpha,couches=0,mips=1,W,H}){const pile=couches
 // remplace, dans la texture même, l'image pleine par sa version serrée
 async function fait(t,o){if(!ok||t.isCompressedTexture)return t;const pile=!!t.isDataArrayTexture,i=t.image;if(!i||pile&&!i.data)return t;const W=i.width,H=i.height;if(W*H<65536||!ren)return t;if(!pile&&i.data)return t;
  const b=blocs(pile?i.data:i,{retourne:!pile&&t.flipY,srgb:t.colorSpace==T.SRGBColorSpace,alpha:!!o.alpha,couches:pile?i.depth:0,mips:t.generateMipmaps&&t.minFilter!=T.LinearFilter&&t.minFilter!=T.NearestFilter,W,H});
- for(let k=0;k<400&&!b.pret();k++)await new Promise(r=>setTimeout(r,k<20?2:8));const M=b.lit();if(gl.isContextLost())return t;
+ if(!pile)i.close?.();for(let k=0;k<400&&!b.pret();k++)await new Promise(r=>setTimeout(r,k<20?2:8));const M=b.lit();if(gl.isContextLost())return t;
  const deja=ren.properties.has(t)&&ren.properties.get(t).__webglTexture;if(deja)t.dispose();const d=pile?i.depth:1;serreur.n++;serreur.gagne+=W*H*4*d*(M.length>1?1.333:1)*.75;
  t.source=new T.Source({width:W,height:H,depth:d});t.mipmaps=M;t.isCompressedTexture=true;if(pile){t.isCompressedArrayTexture=true;t.isDataArrayTexture=false}t.format=FMT;t.type=T.UnsignedByteType;t.flipY=false;t.generateMipmaps=false;t.needsUpdate=true;t.onUpdate=()=>{for(const m of M)m.data=null;t.onUpdate=null};return t}
 // une image à la fois : la mémoire de passage reste petite
-export function serre(t,o={}){if(!ok)return Promise.resolve(t);const p=file.then(()=>fait(t,o)).catch(e=>{console.warn(e);return t});file=p;EN.add(p);p.finally(()=>EN.delete(p));return p}
+export function serre(t,o={}){if(!ok)return Promise.resolve(t);const p=file.then(()=>rythme.ms?new Promise(r=>setTimeout(r,rythme.ms)):0).then(()=>fait(t,o)).catch(e=>{console.warn(e);return t});file=p;EN.add(p);p.finally(()=>EN.delete(p));return p}
 export const serrees=async()=>{while(EN.size)await Promise.all([...EN])};
 // change l'image d'une texture déjà posée partout (voiture proche en pleine définition, puis retour)
-export async function echange(t,url,o){const im=new Image();im.src=url;await im.decode();const n=new T.Texture(im);n.colorSpace=t.colorSpace;n.flipY=!!o?.flip;n.anisotropy=t.anisotropy;n.wrapS=t.wrapS;n.wrapT=t.wrapT;await serre(n,o);t.dispose();t.source=n.source;t.mipmaps=n.mipmaps;t.format=n.format;t.flipY=n.flipY;t.generateMipmaps=n.generateMipmaps;t.isCompressedTexture=n.isCompressedTexture;t.onUpdate=n.onUpdate;t.needsUpdate=true;return t}
+// décodage hors du fil du jeu quand la compression s'occupe de la suite
+export const decode=async u=>{if(ok&&self.createImageBitmap)try{const r=await fetch(u);if(r.ok)return await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){}const im=new Image();im.src=u;await im.decode();return im};
+// pendant la partie, une image à la fois, espacées, pour ne jamais accrocher
+export const rythme={ms:0};
+export async function echange(t,url,o){const im=await decode(url);const n=new T.Texture(im);n.colorSpace=t.colorSpace;n.flipY=!!o?.flip;n.anisotropy=t.anisotropy;n.wrapS=t.wrapS;n.wrapT=t.wrapT;await serre(n,o);t.dispose();t.source=n.source;t.mipmaps=n.mipmaps;t.format=n.format;t.flipY=n.flipY;t.generateMipmaps=n.generateMipmaps;t.isCompressedTexture=n.isCompressedTexture;t.onUpdate=n.onUpdate;t.needsUpdate=true;return t}
 export{blocs as _blocs};

@@ -175,7 +175,10 @@ export function streamParked(P){for(const p of parked){if(p.gone)continue;const 
 // ---------- piétons
 export const peds=[];const pk=a=>a[Math.random()*a.length|0];
 // visages chargés un par un pour ne pas bloquer le jeu, puis tirés au sort sans doublon proche
-let nv=5;const suite=[...RUE].sort(()=>Math.random()-.5);const dispo=()=>{const l=suite.slice(0,nv);if(nv<(matchMedia('(pointer:coarse)').matches?22:44)&&l.filter(n=>!charge(n).ok).length<2)nv++;const pris=peds.map(p=>p.h.n),li=l.filter(n=>!pris.includes(n));return li.length?li:l};
+let nv=5;const suite=[...RUE].sort(()=>Math.random()-.5);
+// avant d'entrer en ville : les premiers passants sont prêts, rien à charger dans la rue
+export async function prepare(n,cb){let i=0;const un=async()=>{while(i<n&&i<suite.length){const k=suite[i++];await charge(k).p?.catch(()=>{});cb?.(i/n)}};await Promise.all([un(),un(),un()]);nv=Math.max(nv,Math.min(n,suite.length))}
+const dispo=()=>{const l=suite.slice(0,nv);if(nv<(matchMedia('(pointer:coarse)').matches?22:44)&&l.filter(n=>!charge(n).ok).length<2)nv++;const pris=peds.map(p=>p.h.n),li=l.filter(n=>!pris.includes(n));return li.length?li:l};
 export function spawnPed(P,r0=35,r1=120){const e=spot(P,r0,r1);if(!e||/autor|Bret/.test(e.r.nat))return;const h=human({n:pk(dispo()),h:.96+Math.random()*.08});const cy=!e.one&&e.r.imp<=5&&Math.random()<.16&&peds.filter(p=>p.velo).length<3;const sd=cy||Math.random()<.5?1:-1,d=Math.random()<.5?1:-1,s=Math.random()*e.len;W.scene.add(h.g);const q=at(e,d,s),o=(e.r.w/2+(cy?-.75:1))*sd;if(!cy&&!place3(q[0]-q[3]*o,q[1]+q[2]*o,.3)){W.scene.remove(h.g);oubli(h);return}if(cy){h.pose='velo';h.bike=velo();h.o.deux=DEUX[h.bike.type2];h.g.add(h.bike)}else if(Math.random()<.12)h.pose=Math.random()<.5?'tel':'ecran';else if(Math.random()<.2)crochet.objet?.(h);const p={velo:cy,h,e,d,s,sd,x:q[0]-q[3]*o,z:q[1]+q[2]*o,a:0,v:cy?4.2+Math.random()*1.4:1.1+Math.random()*.5,down:0,flee:0};peds.push(p);return p}
 export const libere=p=>{if(p.assis){p.x+=p.assis.nx*.5;p.z+=p.assis.nz*.5;p.assis.pris=0;p.assis=null;p.y=null}};
 export const rmPed=p=>{if(p.assis)p.assis.pris=0;W.scene.remove(p.h.g);oubli(p.h);peds.splice(peds.indexOf(p),1)};

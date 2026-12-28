@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Le Plessis en Liberté</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<!-- Montrée par l'application iPhone pendant la recherche et la réception d'une mise à jour. L'application appelle ENTREE_MAJ(phase, octets reçus, octets à recevoir). -->
+<link rel="preload" href="img/entree.bin" as="fetch" crossorigin><style>
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(biblio/overpass-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(biblio/overpass-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(biblio/overpass-latin-800-normal.woff2) format('woff2')}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:#07090f;color:#fff;font:16px/1.4 Overpass,"DIN Alternate",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="js/entree.css"></head><body class="cherche">
+<div id="entree" aria-hidden="true"><canvas id="ville"></canvas></div>
+<div id="intro"><h1><span>Le Plessis</span><span>en Liberté</span></h1>
+<div id="suivi"><div id="etape" role="status">Recherche d’une mise à jour</div><div id="pct">0 %</div><div id="route" aria-hidden="true"><div><i></i></div><b></b></div></div>
+<button id="passer" hidden>Jouer sans attendre</button></div>
+<script>window.ENTREE_PART=.34</script><script src="js/entree.js"></script><script>
+window.ENTREE_MAJ=function(phase,recu,total){if(phase!='telecharge')return;document.body.classList.remove('cherche');var m=function(o){return Math.round(o/1e6)};ENTREE.avance(total?Math.min(1,recu/total):0,'Mise à jour, '+m(Math.min(recu,total))+' Mo sur '+m(total));document.getElementById('passer').hidden=false};
+document.getElementById('passer').onclick=function(){try{webkit.messageHandlers.plessis.postMessage({passe:true})}catch(e){}};
+</script></body></html>

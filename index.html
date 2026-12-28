@@ -4,8 +4,11 @@
 <meta name="claude:search" content="Jeu 3D en monde ouvert dans une reproduction du Plessis-Bouchard, bâtie avec des données et photos réelles. On se promène à pied, on conduit toutes les voitures, on entre dans les boutiques, on accepte des missions et on échappe à la police. Vue à la troisième personne, grande carte avec tous les lieux nommés, cycle jour et nuit, jouable au clavier ou au doigt sur téléphone. Bac à sable urbain.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Le Plessis"><link rel="apple-touch-icon" href="img/icone.png"><link rel="icon" href="img/icone.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(biblio/overpass-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(biblio/overpass-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(biblio/overpass-latin-800-normal.woff2) format('woff2')}
+
 :root{color-scheme:dark;--blue:#12399a;--green:#17633c;--red:#d11f2b;--ink:#10151b;--y:#ffd23e}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:#20303c;color:#fff;font:16px/1.4 Overpass,"DIN Alternate",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -57,7 +60,7 @@ small{font-size:13px;opacity:.86;max-width:80ch}
 .tactile #outils button{background:rgba(10,14,20,.40);border:1px solid rgba(255,255,255,.20);border-radius:22px;min-height:44px;height:44px;padding:3px 13px 0;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.7)}.tactile #outils #bmis{background:rgba(10,14,20,.46);color:#ffd23e;border-color:rgba(255,210,62,.55)}.tactile #outils #bvue[aria-pressed=true]{background:rgba(23,99,60,.72)}
 #bts button{background:rgba(10,14,20,.34);border:1.5px solid rgba(255,255,255,.42);text-shadow:0 1px 3px rgba(0,0,0,.75)}#bts button:active{background:rgba(255,255,255,.28)}#joy{opacity:.72}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./biblio/three.module.min.js"}}</script>
 </head><body>
 <div id="intro"><div class="panneau"><h1>Le Plessis en Liberté</h1></div>
 <p>Le Plessis-Bouchard en grandeur réelle : chaque rue, chaque maison et chaque arbre à sa vraie place, à sa vraie hauteur. Prends une voiture, entre dans les boutiques, accepte des missions.</p>
@@ -75,5 +78,5 @@ small{font-size:13px;opacity:.86;max-width:80ch}
 <div class="fen" id="shop" hidden><section></section></div>
 <div id="carte" hidden><div id="plan"><canvas aria-label="Carte du Plessis-Bouchard"></canvas><div id="zoom"><button id="zp" aria-label="Zoomer">+</button><button id="zm" aria-label="Dézoomer">−</button></div><div id="fiche" hidden></div></div>
 <aside><div id="onglets"><button data-t="missions">Missions</button><button data-t="lieux">Lieux</button><button data-t="boutiques">Boutiques</button><button data-t="vues">Vues 360°</button><button id="zf">Fermer</button></div><div id="liste"></div></aside></div>
-<script type="module" src="moteur/bb8afa8b/jeu.js"></script>
+<script type="module" src="moteur/d8bc325a/jeu.js"></script>
 </body></html>

@@ -11,7 +11,7 @@ const COM={tP:{value:null},tPn:{value:null},tMe:{value:null}};let com=null;
 const image=(f,s,an)=>new T.TextureLoader().loadAsync(DOS+f+V).then(t=>{t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=an;return t});
 const commun=()=>com=com||Promise.all([image(TOUCH&&!ULTRA?'peau_m.webp':'peau.webp',1,8).then(t=>serre(t)),image(TOUCH&&!ULTRA?'peau_nm.webp':'peau_n.webp',0,4).then(t=>serre(t)),image('meches.webp',0,4)]).then(([a,b,c])=>{COM.tP.value=a;COM.tPn.value=b;COM.tMe.value=c});
 // ---------- lecture d'une personne
-const LEG=TOUCH,PRES3={flip:1,bas:'_m.webp'};
+const LEG=1,PRES3={flip:1,bas:'_m.webp'};
 async function photos(n,mq){const s=LEG?'_m':'',L=await Promise.all([image(n+'_t'+s+'.webp',1,8),image(n+'_tn'+s+'.webp',0,4),image(n+'_c'+s+'.webp',1,8),image(n+'_cn'+s+'.webp',0,4)].map(p=>p.then(t=>serre(t))));L.push(mq?await image(n+'_m.webp',1,4).then(t=>serre(t,{alpha:1})):null);return L}
 export async function lis(n){const b=await deplie(DOS+n+'.bin'),hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),o=4+hl;const mq=H.photo?await photos(n,H.niv.some(x=>x.m)):(await Promise.all([image(n+'_t.webp',0,4).then(t=>serre(t)),commun()]))[0];
  const at=(C,d,k,v,nm)=>new T.BufferAttribute(new C(b.slice(o+d,o+d+C.BYTES_PER_ELEMENT*k*v)),k,nm);const sph=new T.Sphere(new T.Vector3(.5,.5,.5),1);
@@ -111,4 +111,4 @@ export function habille(h,m,l,o){const q=m.g3,C=m.H.coul,n=niveau(h,9),pal=o.moi
  const N=q.niv[n],sk=new T.Skeleton(l),mk=(g,a)=>{const k=new T.SkinnedMesh(g,[a]);k.bind(sk,q.lie);k.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.5);k.castShadow=k.receiveShadow=true;k.morphTargetInfluences=null;return k};
  const k=mk(N.c,M[0]),a=mk(N.t,M[1]),b=mk(N.m||N.c,M[2]),p=mk(N.p||N.m||N.c,M[2]);p.visible=!!N.p;b.visible=!!N.m;p.castShadow=false;if(ph)b.castShadow=false;else b.customDepthMaterial=ombreMeches();b.morphTargetInfluences=k.morphTargetInfluences=p.morphTargetInfluences=new Array(12).fill(0);h.nv=n;h.ex=[a,b,p];h.prop=cle?null:M;return k}
 export const niveau=(h,d)=>h.o.moi&&d<30?0:d<(PETIT?2.5:TOUCH?4:6)?0:d<(PETIT?9:TOUCH?15:24)?1:2;
-export function detail(h,d){const n=niveau(h,d);if(LEG&&!n&&(h.o.moi||d<4)&&h.m.H.photo)affine('g'+h.m.n,h.m.g3.mq.slice(0,4),h.m.g3.fin||(h.m.g3.fin=['_t','_tn','_c','_cn'].map(k=>DOS+h.m.n+k+'.webp'+V)),7,PRES3);if(n==h.nv)return n;h.nv=n;const N=h.m.g3.niv[n];h.k.geometry=N.c;h.ex[0].geometry=N.t;if(N.m)h.ex[1].geometry=N.m;const p=h.ex[2];if(p.visible=!!N.p)p.geometry=N.p;return n}
+export function detail(h,d){const n=niveau(h,d);if(LEG&&!n&&(h.o.moi||d<(TOUCH?4:6))&&h.m.H.photo)affine('g'+h.m.n,h.m.g3.mq.slice(0,4),h.m.g3.fin||(h.m.g3.fin=['_t','_tn','_c','_cn'].map(k=>DOS+h.m.n+k+'.webp'+V)),TOUCH?7:16,PRES3);if(n==h.nv)return n;h.nv=n;const N=h.m.g3.niv[n];h.k.geometry=N.c;h.ex[0].geometry=N.t;if(N.m)h.ex[1].geometry=N.m;const p=h.ex[2];if(p.visible=!!N.p)p.geometry=N.p;return n}

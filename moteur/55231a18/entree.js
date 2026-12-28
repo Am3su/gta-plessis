@@ -1,6 +1,6 @@
 // Écran d'entrée : la vraie ville se construit pendant le chargement, dans un ouvrier séparé (OffscreenCanvas, WebGL2 écrit à la main).
 // Le fil principal ne fait qu'envoyer la progression réelle ; l'image reste fluide même quand il est bloqué par la construction du jeu.
-// Données : img/entree.bin, fabriqué par outils (entree_bin.py) depuis ville.json?v=539349a7 — IGN et OpenStreetMap.
+// Données : img/entree.bin, fabriqué par outils (entree_bin.py) depuis ville.json?v=55231a18 — IGN et OpenStreetMap.
 (function(){'use strict';
 function ouvrier(){
 const HX=1280,HY=1024,PI=Math.PI,PX=92,PZ=176;

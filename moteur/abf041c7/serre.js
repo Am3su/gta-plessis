@@ -66,7 +66,9 @@ export function serre(t,o={}){if(!ok)return Promise.resolve(t);const p=file.then
 export const serrees=async()=>{while(EN.size)await Promise.all([...EN])};
 // change l'image d'une texture déjà posée partout (voiture proche en pleine définition, puis retour)
 // décodage hors du fil du jeu quand la compression s'occupe de la suite
-export const decode=async u=>{if(ok&&self.createImageBitmap)try{const r=await fetch(u);if(r.ok)return await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){}const im=new Image();im.src=u;await im.decode();return im};
+export const decode=async u=>{if(ok&&self.createImageBitmap)try{const r=await fetch(u);if(r.ok)return await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){rates.push(u+' '+(e.message||e))}const im=new Image();im.src=u;try{await im.decode()}catch(e){rates.push(u+' deux fois');throw e}return im};
+// images que l'appareil n'a pas su lire : comptées, et dites dans le journal de l'application
+export const rates=[];T.DefaultLoadingManager.onError=u=>rates.push(u);
 // pendant la partie, une image à la fois, espacées, pour ne jamais accrocher
 export const rythme={ms:0};
 export async function echange(t,url,o){const im=await decode(url);const n=new T.Texture(im);n.colorSpace=t.colorSpace;n.flipY=!!o?.flip;n.anisotropy=t.anisotropy;n.wrapS=t.wrapS;n.wrapT=t.wrapT;await serre(n,o);t.dispose();t.source=n.source;t.mipmaps=n.mipmaps;t.format=n.format;t.flipY=n.flipY;t.generateMipmaps=n.generateMipmaps;t.isCompressedTexture=n.isCompressedTexture;t.onUpdate=n.onUpdate;t.needsUpdate=true;return t}

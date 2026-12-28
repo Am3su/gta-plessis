@@ -1,0 +1,3 @@
+Le Plessis en Liberté uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.
+Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
+Visages, peaux et coiffures des habitants : personnes inventées, composées avec MetaHuman (Epic Games), retravaillées pour ce jeu. Corps et habits : Microsoft Rocketbox (licence MIT).

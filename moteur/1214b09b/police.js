@@ -1,0 +1,63 @@
+// Police : équipage visible dans la voiture, descente, poursuite à pied, extraction du véhicule, menottes, retour à la voiture
+import * as T from 'three';
+import * as A from './acteurs.js';import {longe} from './caisse.js';
+import {W,pied,mur} from './monde.js';
+import {human,joue,mine,parle,empoigne,transite,oubli,charge,POLICE} from './gens.js';
+import {versMonde,versAuto,ecart} from './montee.js';
+const sm=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},tire=l=>l[Math.random()*l.length|0];
+const MOTS={descend:['Police ! Arrêtez-vous !','Halte, police !','Ne bougez plus !'],court:['Arrêtez-vous !','Revenez ici !','Vous n’irez pas loin !','Halte !'],sors:['Sortez du véhicule !','Descendez, tout de suite !','Coupez le contact !'],dos:['Mains dans le dos !','Mettez les mains derrière le dos !'],lu:['Vous êtes en état d’arrestation.','C’est terminé, on y va.'],fuit:['Il s’échappe !','Revenez !','Suspect en fuite !'],plaque:['Au sol !','Je l’ai !'],calme:['Merci de coopérer.','Très bien, restez calme.'],coup:['Vous aggravez votre cas !','Aïe ! Outrage et rébellion !']};
+export function police(C){const{P}=C;const TR=[];let AR=null,arret=0,tdit=0;const MT=()=>C.MT();const dit=(p,k,t)=>{if(tdit>C.t()&&k!='dos'&&k!='lu')return;tdit=C.t()+1.4;C.SC().dit(p.h.g,tire(MOTS[k]),t||2.1)};
+ const agents=c=>A.peds.filter(p=>p.pol&&(!c||p.pol.c==c));const dehors=c=>agents(c).length+MT().L.filter(q=>q.c==c&&q.h.pol).length;
+ // ---------- équipage
+ const assoit=(c,h,s)=>{A.auVolant(c,h);if(s<0){c.cond=c.cond==h?null:c.cond;c.pass=h;h.g.position.x=-Math.abs(c.vs.H.siege[0]);h.mainlibre=3}else h.mainlibre=0};
+ function equipage(c){if(c.eq)return;c.eq=1;const i=Math.random()*POLICE.length|0;[1,-1].forEach((s,k)=>{const h=human({n:POLICE[(i+k)%POLICE.length]});h.pol=1;h.m.p.then(()=>setTimeout(()=>{if(c.gone||h.fin||!h.B)return oubli(h);const old=s>0?c.cond:c.pass;if(old){oubli(h);return}const co=c.cond;assoit(c,h,s);if(s<0)c.cond=co},0)).catch(()=>{})})}
+ // ---------- voiture de police en chasse ; renvoie vrai si le déplacement est géré ici
+ function voiture(c,d,dt){if(d<110)equipage(c);if(c.vs.pre)for(const h of[c.cond,c.pass])if(h?.B&&!MT().occupe(h)){h.o.gx=(h.o.gx||0)+(Math.max(-1,Math.min(1,(c.st||0)*c.v*.10))-(h.o.gx||0))*Math.min(1,dt*4);h.o.st=h==c.cond?-(c.st||0):0;if(c.loose||c.halte||h==c.pass)A.anim(h,0,dt,0,6+d)}
+  const vc=P.car?Math.abs(P.car.v):0,aPied=!P.car;arret=vc<2.4?arret+dt/Math.max(1,A.cars.filter(k=>k.type=='police'&&k.ai).length):0;const n=dehors(c);
+  if(n>0||c.halte>0){c.halte=n>0?.6:c.halte-dt;roule(c,dt,3.2);if(n==0&&!c.cond){if(c.pass&&!MT().occupe(c.pass)){const h=c.pass;c.pass=null;assoit(c,h,1)}else if(!c.pass)c.eq=0}return true}
+  if(C.wanted()>=1&&!C.inside()&&c.cond?.B&&c.vs.pre&&d<(aPied?17:10)&&(aPied||arret>.5)&&!(AR&&aPied)){c.halte=.6;deploie(c);return true}
+  if(aPied&&d<22&&d>4){const ta=Math.atan2(P.x-c.x,P.z-c.z),da=ecart(ta-c.a);c.st=Math.max(-.8,Math.min(.8,-da));c.a+=Math.max(-2*dt,Math.min(2*dt,da));c.v+=((d>13?9:0)-c.v)*Math.min(1,dt*2.2);avance(c,dt);c.loose=1;return true}
+  return false}
+ const avance=(c,dt)=>{c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;if(longe(c,dt,A.cars))c.v*=.93;c.dt=dt;A.place(c)};const roule=(c,dt,k)=>{if(Math.abs(c.v)>.04){c.v*=Math.exp(-dt*k);avance(c,dt)}else c.v=0};
+ function deploie(c){[[1,c.cond],[-1,c.pass]].forEach(([s,h],i)=>{if(!h?.B)return;const o={x:c.x,z:c.z,a:c.a};MT().sort(o,h,c,s,{vite:1,laisse:1,fin(){const e=A.net.edges.find(q=>q.ok),p={h,e,d:1,s:1,sd:1,x:o.x,z:o.z,a:o.a,v:0,down:0,flee:0,pv:130,et:'police',vole:1,pol:{c,s,mode:'court',vit:0,fat:0,ts:0,k:Math.random()}};A.peds.push(p);if(!i)dit(p,'descend')}})})}
+ // ---------- poursuite à pied
+ const voit=(x,z,X,Z)=>{const n=Math.ceil(Math.hypot(X-x,Z-z)/1.2);for(let i=1;i<n;i++){const w=mur(x+(X-x)*i/n,z+(Z-z)*i/n,.7);if(w&&w[0]<.45)return false}return true};
+ function trace(){const l=TR[TR.length-1];if(!l||Math.hypot(l[0]-P.x,l[1]-P.z)>.7){TR.push([P.x,P.z]);if(TR.length>220)TR.shift()}}
+ function agent(p,dt){const q=p.pol,h=p.h,c=q.c,dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz);let v=0,saut=0;q.t=(q.t||0)+dt;
+  // renversé par une voiture lancée
+  if(P.car&&Math.abs(P.car.v)>3.5){const[lx,lz]=versAuto(P.car,p.x,p.z);if(Math.abs(lz)<P.car.s.L/2+.25&&Math.abs(lx)<P.car.s.Wd/2+.25){const e=P.car.v;h.haut=null;C.SC().tombe(p,Math.sin(P.car.a)*e*.7,Math.cos(P.car.a)*e*.7,Math.min(4,1.1+Math.abs(e)*.15),0);p.dur=3+Math.random()*3;C.crime(1.2);C.son('coup');P.car.v*=.88;return true}}
+  if(q.mode=='court'){if(C.wanted()<1||C.inside()||c.gone){q.mode='retour';q.t=0;return true}
+   let tx=P.x,tz=P.z,stop=.95;if(P.car){const u=P.car.vs.deux?null:P.car.vs.G.u,vc=Math.abs(P.car.v);[tx,tz]=versMonde(P.car,P.car.s.Wd/2+.5,u?.5*(u.rf+u.rr)-.1:0);stop=.35;q.fuite=vc>3.2?(q.fuite||0)+dt:0;if(q.fuite>1.1&&d>9||d>34){q.mode='retour';q.t=0;dit(p,'fuit');return true}}else q.fuite=0;
+   if((q.tv=(q.tv||0)-dt)<0){q.tv=.35+Math.random()*.15;q.vu=voit(p.x,p.z,tx,tz)}
+   if(!q.vu&&!P.car){let b=-1;for(let i=TR.length-1;i>=0;i--){const e=Math.hypot(TR[i][0]-p.x,TR[i][1]-p.z);if(e<7&&(e<1.4||voit(p.x,p.z,...TR[i]))){b=i;break}}if(b>=0){[tx,tz]=TR[Math.min(TR.length-1,b+1)]}}
+   const X=tx-p.x,Z=tz-p.z,D=Math.hypot(X,Z);q.fat=Math.min(1,q.fat+dt*(q.vit>4?.035:-.05));const pres=!P.car&&q.vu;let vm=5.75-1.15*q.fat;if(D<stop+1.6)vm=Math.min(vm,Math.max(pres&&P.sp>2?P.sp+.7:.9,(D-stop)*2.6));if(D<stop)vm=0;q.vit+=Math.max(-9*dt,Math.min(4.6*dt,vm-q.vit));
+   let ta=Math.atan2(X,Z);if(q.dev>0){q.dev-=dt;ta+=q.sens*1.15}p.a+=ecart(ta-p.a)*Math.min(1,dt*(q.vit>3?8:11));v=q.vit;if(q.sa>0){q.sa-=dt;saut=1}const ox=p.x,oz=p.z;let n=A.push(p.x+Math.sin(p.a)*v*dt,p.z+Math.cos(p.a)*v*dt,.28,0,q.sa>0);
+   if(n.hit&&!(q.sa>0)){const f=A.push(p.x+Math.sin(p.a)*.9,p.z+Math.cos(p.a)*.9,.28,0,1);if(!f.hit&&v>1.5){q.sa=.62;h.cv=(h.cv||0)-1}}p.x=n.x;p.z=n.z;
+   for(const e of A.peds)if(e!=p&&e.et!='vol'&&e.et!='sol'){const a=p.x-e.x,b=p.z-e.z,r=Math.hypot(a,b);if(r<.55&&r>.001){p.x+=a/r*(.55-r)*.6;p.z+=b/r*(.55-r)*.6}}for(const k of A.cars){if(k==P.car||Math.abs(k.x-p.x)>4||Math.abs(k.z-p.z)>4)continue;const[lx,lz]=versAuto(k,p.x,p.z),w=k.s.Wd/2+.28,l=k.s.L/2+.28;if(Math.abs(lx)<w&&Math.abs(lz)<l){const s=Math.sign(lx||1),e=Math.sign(lz||1);const[a,b]=w-Math.abs(lx)<l-Math.abs(lz)?versMonde(k,s*w,lz):versMonde(k,lx,e*l);p.x=a;p.z=b}}
+   q.ts+=dt;q.dp=(q.dp||0)+Math.hypot(p.x-ox,p.z-oz);if(q.ts>.7){if(q.dp<.35&&D>1.4){q.dev=.7;q.sens=Math.random()<.5?1:-1}q.ts=q.dp=0}if(Math.random()<dt*.16&&d<22)dit(p,'court');
+   if(P.car){if(D<.75&&Math.abs(P.car.v)<2.2){if(P.car.vs.deux){C.SC().dit(h.g,'Descends de là !',1.6);C.ejecte(-X||.5,-Z||.5)}else if(!agents().some(e=>e!=p&&e.pol.mode=='extrait')){q.mode='extrait';q.t=0;q.pas=0;q.cv=P.car;dit(p,'sors')}}}
+   else if(d<1.25&&!saut){if(P.et=='arrete'||P.et=='monte');else if(/^(vol|sol|leve)$/.test(P.et||'')){v=0;if(d<1.0){p.x-=dx/(d||1)*1.4*dt;p.z-=dz/(d||1)*1.4*dt;v=-.9}}else if(P.sp>2.7){if((q.pl=(q.pl||0)-dt)<=0){q.pl=.55;if(Math.random()<.6){dit(p,'plaque');C.son('coup');C.SC().chuteJoueur(dx/d*3+Math.sin(P.a)*P.sp*.5,dz/d*3+Math.cos(P.a)*P.sp*.5,1.1);C.hurt(5);h.cv=(h.cv||0)+4;q.vit*=.3}}}else if(!AR)interpelle(p)}}
+  else if(q.mode=='extrait'){const k=q.cv,s=1;if(!k||P.car!=k&&q.pas<2||Math.abs(k.v)>2.6){h.haut=null;q.mode='court';q.t=0}else{const r=MT().rep(k,1),[X,Z]=versMonde(k,r.u.w+.62,r.zp-.32);p.x+=(X-p.x)*Math.min(1,dt*7);p.z+=(Z-p.z)*Math.min(1,dt*7);p.a+=ecart(k.a-1.15-p.a)*Math.min(1,dt*9);if(!q.pas){q.pas=1;h.haut=()=>{const w=sm(q.t,0,.2)*(1-sm(q.t,1.5,1.75)),g=h.g,cible=q.pas>1&&C.h().B?C.h().B['clavicle.L'].getWorldPosition(vT):vT.set(...(([a,b])=>[a,k.y+r.main[1],b])(versMonde(k,r.main[0],r.main[2]))),ex=cible.x-g.position.x,ez=cible.z-g.position.z,co=Math.cos(g.rotation.y),si=Math.sin(g.rotation.y);for(const m of q.pas>1?['L','R']:['L'])empoigne(h,m,ex*co-ez*si+(m=='L'?.08:-.08),cible.y-g.position.y-.04,Math.max(.22,ex*si+ez*co-.06),[0,.1,1],[m=='L'?-1:1,0,0],m=='L'?.8:-.8,-.5,-.2,.9,1,.5,w)}}
+    if(q.t>.22&&!q.ou){q.ou=1;MT().portiere(k,1,1,{v:5})}if(q.t>.62&&q.pas==1){q.pas=2;C.extrait(k,p)}if(q.t>1.8){h.haut=null;q.ou=0;q.mode='court';q.t=0}}}
+  else if(q.mode=='arrete'){v=q.vs||0}
+  else if(q.mode=='garde'){const ta=Math.atan2(dx,dz);p.a+=ecart(ta-p.a)*Math.min(1,dt*6);if(d<1.7){v=-.8;p.x-=dx/d*.8*dt;p.z-=dz/d*.8*dt}else if(d>2.7){v=Math.min(1.7,d-1.9);p.x+=dx/d*v*dt;p.z+=dz/d*v*dt}if(!AR)q.mode=C.wanted()>=1?'court':'retour'}
+  else if(q.mode=='retour'){if(c.gone||Math.hypot(c.x-p.x,c.z-p.z)>70){if(d>40){A.rmPed(p);return true}q.mode=C.wanted()>=1?'court':'retour';p.et=c.gone?null:'police';if(c.gone)p.pol=null;return true}
+   const pris=q.s>0?c.cond:c.pass;if(pris&&pris!=h){A.rmPed(p);return true}p.et='monte';MT().entre(p,h,c,q.s,{vite:C.wanted()>=1?1:0,fin(){const i=A.peds.indexOf(p);if(i>=0)A.peds.splice(i,1);h.mainlibre=q.s>0?0:3},rate(){p.et='police';q.mode='court'}});return true}
+  if(p.et=='police'){p.gy=pied(p.x,p.z);p.y=p.y==null?p.gy:p.y+(p.gy-p.y)*Math.min(1,dt*12);h.g.position.set(p.x,p.y+(q.sa>0?Math.sin(Math.PI*(1-q.sa/.62))*.85:0),p.z);h.g.rotation.set(0,p.a,0);A.anim(h,v,dt,saut,d)}return true}
+ // ---------- interpellation
+ function interpelle(p){const h=C.h();AR={p,t:0,ph:'mains',lutte:0,doux:h.pose=='mains'};C.relache();P.et='arrete';P.sp=0;P.vs=0;h.un=null;C.SC().lache();if(h.pose!='mains'){transite(h,.45,{bg:[0,1],bd:[.05,1],tronc:[0,1],tete:[0,1],jg:[0,1],jd:[0,1]});h.pose='mains'}for(const e of agents())if(e!=p&&e.pol.mode=='court')e.pol.mode='garde';p.pol.mode='arrete';dit(p,AR.doux?'calme':'dos')}
+ const menotteG=()=>{const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xc9ced2,roughness:.25,metalness:1});for(const s of[-1,1]){const a=new T.Mesh(new T.TorusGeometry(.036,.005,8,22),m);a.position.x=s*.052;a.rotation.y=Math.PI/2;g.add(a)}const b=new T.Mesh(new T.BoxGeometry(.05,.012,.012),m);g.add(b);return g};
+ function libere(){const h=C.h(),p=AR.p;AR=null;P.et=null;h.pose=0;h.haut=null;if(h.men){h.g.remove(h.men);h.men=null}transite(h,.3,{});p.h.haut=null;p.pol.mode='court';const s=Math.sin(p.a),k=Math.cos(p.a);C.SC().recule(p,-s*2.4,-k*2.4,'');dit(p,'fuit');C.crime(1);C.son('coup')}
+ function pasArrestation(dt){if(!AR)return;const h=C.h(),{p}=AR,g=p.h;AR.t+=dt;P.vs=0;if(P.et!='arrete'||!A.peds.includes(p)){AR=null;return}
+  const suit=(dist,cote,k)=>{const s=Math.sin(P.a),q=Math.cos(P.a),X=P.x-s*dist+q*cote,Z=P.z-q*dist-s*cote,ex=X-p.x,ez=Z-p.z,D=Math.hypot(ex,ez),st=Math.min(D,k*dt);if(D>.02){p.x+=ex/D*st;p.z+=ez/D*st}p.a+=ecart(P.a-p.a)*Math.min(1,dt*7);p.pol.vs=st/dt;return D};
+  if(AR.ph=='mains'){const D=suit(.56,0,2.6);if(AR.t>1.0&&(D<.2||AR.t>2)){AR.ph='menottes';AR.t=0;transite(h,.7,{bg:[0,.8],bd:[.2,1],tronc:[0,1],tete:[0,1]});h.pose='menottes';g.haut=()=>{const w=sm(AR?.t??9,0,.35);for(const m of['L','R'])empoigne(g,m,m=='L'?.10:-.10,.93*(h.m.H.h/1.8),.36,[0,-.1,1],[m=='L'?-1:1,0,0],m=='L'?.8:-.8,-.6,-.1,.8,.9,.5,w)}}}
+  else if(AR.ph=='menottes'){suit(.56,0,2);if(AR.t>.85&&!h.men){h.men=menotteG();h.men.position.set(0,.90*(h.m.H.h/1.8),-.17);h.g.add(h.men);C.son('clic')}if(AR.t>1.5){AR.ph='mene';AR.t=0;dit(p,'lu',2.6);g.haut=()=>empoigne(g,'R',.12,1.12*(h.m.H.h/1.8),.40,[0,0,1],[.6,-.6,0],-.8,-.6,-.1,.9,1,.6,1);const c=p.pol.c;AR.but=versMonde(c,-(c.s.Wd/2+.55),-.55)}}
+  else if(AR.ph=='mene'){const[X,Z]=AR.but,ex=X-P.x,ez=Z-P.z,D=Math.hypot(ex,ez);const ta=Math.atan2(ex,ez);P.a+=ecart(ta-P.a)*Math.min(1,dt*4);const v=D>.3?1.25:0;const n=A.push(P.x+Math.sin(P.a)*v*dt,P.z+Math.cos(P.a)*v*dt,.28,0);P.x=n.x;P.z=n.z;P.vs=v;suit(.42,.34,2.2);if(AR.t>4.2&&!AR.fo){AR.fo=1;C.fondu(1)}if(AR.t>4.9||D<.3&&AR.t>1.2){if(!AR.fo){AR.fo=1;C.fondu(1);AR.t=4.3}else if(AR.t>4.9)fin()}}
+  P.y=pied(P.x,P.z);h.g.position.set(P.x,P.y,P.z);h.g.rotation.y=P.a}
+ function fin(){const h=C.h(),{p,doux}=AR;AR=null;p.h.haut=null;h.pose=0;if(h.men){h.g.remove(h.men);h.men=null}P.et=null;TR.length=0;for(const e of agents())e.pol.mode='retour';C.arrete(doux)}
+ const lutte=()=>AR&&AR.ph!='mene'?{t:'sc',s:`Se débattre ${'●'.repeat(Math.min(6,AR.lutte))}${'○'.repeat(Math.max(0,6-AR.lutte))}`,f(){if(!AR)return;AR.lutte++;const h=C.h();h.cv=(h.cv||0)+2.2;P.x+=(Math.random()-.5)*.10;P.z+=(Math.random()-.5)*.10;C.son('air');if(AR.lutte>=6)libere()}}:null;
+ function pas(dt){if(C.wanted()>=1&&!C.inside())trace();else TR.length=0;pasArrestation(dt)}
+ const proche=()=>{let d=1e9;for(const p of agents())d=Math.min(d,Math.hypot(p.x-P.x,p.z-P.z));return d};
+ function oublie(){if(AR){AR.p.h.haut=null;AR=null}const h=C.h();if(h?.men){h.g.remove(h.men);h.men=null}}
+ return{voiture,agent,pas,lutte,proche,agents,oublie,dit,get AR(){return AR}}}
+const vT=new T.Vector3();

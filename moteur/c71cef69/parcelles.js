@@ -44,6 +44,7 @@ export function parcelles(M,S,{pan,mur,reg,A2,RL}){
  const deja=[],oc=new Set(),cl=(x,y)=>Math.floor(x/1.5)*8192+Math.floor(y/1.5),occ=(x,y,r=1)=>{for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(oc.has(cl(x+i*1.5,y+j*1.5)))return true;return false};
  for(const[a,b,c,d]of A2){const L=Math.hypot(c-a,d-b),n=Math.ceil(L);for(let i=0;i<=n;i++)oc.add(cl(a+(c-a)*i/n,b+(d-b)*i/n))}
  for(const A of[M.hh,M.hw])for(let i=0;i<A.length;i+=6)for(let a=0;a<A[i+2];a++)for(let b=0;b<A[i+3];b++)oc.add(cl(-HX+(A[i]+a+.5)*1.5,-HY+(A[i+1]+b+.5)*1.5));
+ for(const A of[M.ml||[],M.hl||[]])for(let i=0;i<A.length;i+=6){const L=Math.hypot(A[i+2]-A[i],A[i+3]-A[i+1])/10,n=Math.ceil(L);for(let k=0;k<=n;k++)oc.add(cl((A[i]+(A[i+2]-A[i])*k/n)/10,(A[i+1]+(A[i+3]-A[i+1])*k/n)/10))}
  const boutique=(x,z)=>(W.sites||[]).some(s=>s&&Math.abs(s[0]-x)<9&&Math.abs(s[1]-z)<9);let nb=0;
  // le terrain derrière le trottoir : libre, avec une maison en vis-à-vis
  const maison=(X,Z,rx,rz,R)=>{if(Math.abs(X)>HX-12||Math.abs(Z)>HY-12||sansCloture(X,Z)||dansBati(X,Z)||murPres(X,Z,.55)||occ(X,-Z)||boutique(X,Z))return null;const n=nearRoad(X,Z,8,1);if(n&&n.d<n.r.w/2+(n.r==R?1.72:2.1))return null;if(W.bois&&W.bois(X,-Z)>100)return null;

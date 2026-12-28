@@ -4,7 +4,8 @@ import * as T from 'three';
 import {W,HK,nearRoad,pied,libre,mur,rnd} from './monde.js';
 import {autour,contact} from './objets.js';
 import {joue,mine,charge,empoigne,tend} from './gens.js';
-import {VOIE} from './place.js';
+import {VOIE,hiver} from './place.js';
+import {G3} from './gens3.js';
 const PI=Math.PI,ec=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),tire=l=>l[Math.random()*l.length|0];
 export function pietons(A){
  // place libre pour une personne : ni mur, ni objet, ni voiture arrêtée
@@ -38,7 +39,7 @@ export function joggeurs(C,PI_){const{A,P,touch}=C,{place,trace,en,suit,avance,p
  const ecouteur=h=>{// deux écouteurs blancs et un brassard de téléphone
   if(!h.B?.head)return;const H=h.m.H,y=H.yeux?.[1]??.1,z=(H.yeux?.[2]??.09)-.094,m=new T.MeshStandardMaterial({color:0xf2f3f4,roughness:.3});for(const s of[-1,1]){const g=new T.Mesh(new T.CapsuleGeometry(.0042,.016,3,8),m);g.position.set(s*.0765,y-.022,z+.004);g.rotation.set(.5,0,s*.12);h.B.head.add(g)}
   const b=new T.Mesh(new T.CylinderGeometry(.058,.054,.10,16,1,true),new T.MeshStandardMaterial({color:0x17191d,roughness:.8,side:T.DoubleSide}));const d=h.m.dir.L.up;b.position.copy(d).multiplyScalar(.135);b.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d);b.castShadow=true;h.B['upperarm01.L'].add(b);h.casque=1};
- function cree(n,x,z,a,k){const h=A.human({n,h:.97+Math.random()*.06,vr:{a:VIF[k%VIF.length],b:[0,.05,.24+.18*Math.random()],ch:null},shoe:tire(['#e6e6e2','#26282c','#7f858b','#2b3444','#c9c6bd','#3a3d42'])});h.equ=1;h.froid=h.froid||(rnd(k*3.1)<.75?1:0);W.scene.add(h.g);h.g.position.set(x,pied(x,z),z);const m=nearRoad(x,z,60,1),e=(m&&A.net.edges.find(e=>e.r==m.r&&e.ok))||A.net.edges.find(e=>e.ok);const p={h,x,z,a,et:'jogge',e,d:1,s:Math.random()*e.len,sd:1,v:1.4,vm:0,vr:2.4,down:0,flee:0,pv:85,jog:{v0:2.55+.75*Math.random(),mode:'court',t:30+Math.random()*60,sal:4+Math.random()*8}};A.peds.push(p);h.m.p.then(()=>setTimeout(()=>{if(!h.fin&&rnd(k*7.7)<.7)ecouteur(h)},0));return p}
+ function cree(n,x,z,a,k){if(G3.has('jog1')&&k%2)n='jog'+(1+(k>>1)%2);const h=A.human({n,h:.97+Math.random()*.06,vr:{a:VIF[k%VIF.length],b:[0,.05,.24+.18*Math.random()],ch:null},shoe:tire(['#e6e6e2','#26282c','#7f858b','#2b3444','#c9c6bd','#3a3d42'])});h.equ=1;h.froid=h.froid||(rnd(k*3.1)<.75?1:0);W.scene.add(h.g);h.g.position.set(x,pied(x,z),z);const m=nearRoad(x,z,60,1),e=(m&&A.net.edges.find(e=>e.r==m.r&&e.ok))||A.net.edges.find(e=>e.ok);const p={h,x,z,a,et:'jogge',e,d:1,s:Math.random()*e.len,sd:1,v:1.4,vm:0,vr:2.4,down:0,flee:0,pv:85,jog:{v0:2.55+.75*Math.random(),mode:'court',t:30+Math.random()*60,sal:4+Math.random()*8}};A.peds.push(p);h.m.p.then(()=>setTimeout(()=>{if(!h.fin&&rnd(k*7.7)<.7)ecouteur(h)},0));return p}
  // prolonge le tracé : on longe le même trottoir en tournant au coin, ou l'on traverse au feu
  const noeud=(e,d)=>d>0?e.b:e.a;
  function longe(J){const t=J.tr,{e,d,sd}=J,n=noeud(e,d),fin=A.at(e,d,e.len),L=A.net.edges.filter(o=>o!=e&&(o.a==n||o.b==n)&&!/autor|Bret/.test(o.r.nat));let c=null;if(!L.length)c=[e,-d,0,0];else{const Q=L.map(o=>{const s=o.a==n?1:-1,q=A.at(o,s,Math.min(3,o.len/2)),tu=Math.atan2(fin[2]*q[3]-fin[3]*q[2],fin[2]*q[2]+fin[3]*q[3]);return[o,s,tu]});Q.sort((a,b)=>sd*(b[2]-a[2]));if(Q.length>1&&Math.random()<.30){const dr=[...Q].sort((a,b)=>Math.abs(a[2])-Math.abs(b[2]))[0];c=[dr[0],dr[1],dr[2],dr==Q[0]?0:1]}else c=[Q[0][0],Q[0][1],Q[0][2],0]}

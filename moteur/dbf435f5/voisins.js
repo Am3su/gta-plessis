@@ -5,7 +5,7 @@ import {hiver} from './place.js';
 import {empoigne,charge,joue,mine,vise} from './gens.js';
 import {bete,jette,animeBete,laisse} from './betes.js';
 const PI=Math.PI,tire=l=>l[Math.random()*l.length|0],ec=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
-const TOUS=['paul','rene','denis','pierre','gerard','yves','marc','antoine','emma','julie','sophie','anne','claire','ginette','odette','laura','elise','fatou','awa'];
+const TOUS=['paul','rene','denis','pierre','gerard','yves','loic','antoine','emma','julie','sophie','anne','claire','ginette','odette','laura','elise','fatou','awa'];
 export function voisins(C,PT){const{A,P,touch}=C;const mat=(c,r=.7,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});let tc=4;const DC=[],EC=[];
  const pret=L=>{const l=L.filter(n=>!A.peds.some(p=>p.h.n==n)),ok=l.filter(n=>charge(n).ok);if(!ok.length&&l.length)charge(tire(l));return ok.length?tire(ok):null};
  const ombre=g=>{g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g};
@@ -27,7 +27,7 @@ export function voisins(C,PT){const{A,P,touch}=C;const mat=(c,r=.7,m=0)=>new T.M
  // ---------- celui qui rentre sa poubelle, la dame au cabas, la factrice
  function poubelle(){const c=coin(),n=pret(TOUS);if(!c||!n)return;const p=cree(n,c.x,c.z,{});traine(p.h,bac([0x2f6b3c,0xd8b21c,0x5a4632][Math.random()*3|0]));p.v=1.0;const s=A.at(c.e,1,Math.min(c.e.len-2,c.e.len*.5+14*(Math.random()<.5?-1:1)));const q=PT.lieu(s[0]-s[3]*c.sd*(c.e.r.w/2+1.6),s[1]+s[2]*c.sd*(c.e.r.w/2+1.6),8,.4);p.tr=PT.trottoir(c.x,c.z,q[0],q[1]);p.but='bac'}
  function cabasse(){const c=coin(),n=pret(['ginette','odette','anne','claire','emma','sophie','fatou','awa']);if(!c||!n)return;const p=cree(n,c.x,c.z,{});traine(p.h,cabas(tire([0x7a2437,0x24435f,0x3f5a3a,0x6b4a2a])));p.v=1.05;const L=W.shops.filter(s=>/bakery|convenience|supermarket|butcher|deli/.test(s.type)&&Math.hypot(s.x-c.x,s.z-c.z)<450),s=L.length?tire(L):null,q=s?[s.x+s.nx*1.6,s.z+s.nz*1.6]:loin(c.x,c.z);p.tr=PT.trottoir(c.x,c.z,q[0],q[1])}
- function factrice(){const c=coin(),n=pret(['laura','julie','marc','antoine']);if(!c||!n)return;const p=cree(n,c.x,c.z,{fac:1});traine(p.h,chariot());p.v=1.3;const q=loin(c.x,c.z);p.tr=PT.trottoir(c.x,c.z,q[0],q[1]);p.ar=8}
+ function factrice(){const c=coin(),n=pret(['laura','julie','loic','antoine']);if(!c||!n)return;const p=cree(n,c.x,c.z,{fac:1});traine(p.h,chariot());p.v=1.3;const q=loin(c.x,c.z);p.tr=PT.trottoir(c.x,c.z,q[0],q[1]);p.ar=8}
  function pas1(p,dt){const h=p.h,d=Math.hypot(p.x-P.x,p.z-P.z);if(!h.B)return true;const c=P.car;if(c&&Math.abs(c.v)>2.5){const X=p.x-c.x,Z=p.z-c.z,s=Math.sin(c.a),k=Math.cos(c.a),f=X*s+Z*k,l=X*k-Z*s;if(Math.abs(f)<c.s.L/2+.25&&Math.abs(l)<c.s.Wd/2+.25){rend(p);p.et=null;C.SC.tombe(p,s*c.v*.72,k*c.v*.72,1.6,0,'auto');p.dur=3;C.percute(p);return true}}
   let v=p.v;if(p.pau>0){p.pau-=dt;v=0;if(p.pau<=0&&p.fac)h.un=null}else if(p.fac&&(p.ar-=dt)<0){p.ar=9+Math.random()*9;p.pau=2.6;joue(h,'ramasse',{v:1.7,haut:1,a:.6})}
   if(p.b){const k=p.b;if(k.et=='flaire'&&Math.hypot(k.x-p.x,k.z-p.z)>k.L*.9)v=0}

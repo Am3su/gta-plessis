@@ -19,7 +19,7 @@ function echarpe(m,k){const n=m.h('neck01'),h=m.h('head'),fe=m.H.sx=='female',A=
 const G=new Map();
 // qui porte quoi : pas de tour de cou par-dessus une capuche, un voile ou un uniforme
 const NON=/^(karim|seydou|theo|jo|samira|lila|ines|julie|loic|ali|omar|minh|yves|ouvrier|ouvrier2|chef|pharma|infirm|doc|meca|pol\d|bebe|zoe|leo|adam|stef\d?|marc)$/;
-export function habille(h){if(!hiver||h.o?.moi||h.o?.dedans||h.froid||!h.B||NON.test(h.n))return;h.froid=1;const k=cle(h.n)+Math.floor(h.s0*97);if(rd(k*.7)>.62)return;let g=G.get(h.n);if(!g)G.set(h.n,g=echarpe(h.m,cle(h.n)%7));const o=new T.Mesh(g,mat(k)),os=h.B.spine01,i=h.m.H.bones.indexOf('spine01');o.position.fromArray(h.m.H.head[i]).negate();o.castShadow=o.receiveShadow=true;os.add(o);h.ech=o}
+export function habille(h){if(!hiver||h.m?.g3||h.o?.moi||h.o?.dedans||h.froid||!h.B||NON.test(h.n))return;h.froid=1;const k=cle(h.n)+Math.floor(h.s0*97);if(rd(k*.7)>.62)return;let g=G.get(h.n);if(!g)G.set(h.n,g=echarpe(h.m,cle(h.n)%7));const o=new T.Mesh(g,mat(k)),os=h.B.spine01,i=h.m.H.bones.indexOf('spine01');o.position.fromArray(h.m.H.head[i]).negate();o.castShadow=o.receiveShadow=true;os.add(o);h.ech=o}
 // ---------- buée : bouffées dans l'air froid, plus fortes en parlant et après l'effort
 let B=null;const N=48;
 export function buee(scene){const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const a=new T.InstancedBufferAttribute(new Float32Array(N*4),4),c=new T.InstancedBufferAttribute(new Float32Array(N*2),2);a.setUsage(T.DynamicDrawUsage);c.setUsage(T.DynamicDrawUsage);g.setAttribute('aP',a);g.setAttribute('aT',c);g.instanceCount=0;

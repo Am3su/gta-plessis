@@ -1,6 +1,7 @@
 // Sols : terre, gravier, enrobé, trottoirs ; fissures, reprises, regards en fonte, flaques, traces de pneus et de pas ; gazon en brins calculé par la carte graphique
 import * as T from 'three';
-import {Mate,PETIT,ULTRA,VENT_GLSL} from './rendu.js';
+import {Mate,PETIT,TOUCH,ULTRA as ULTRA_,VENT_GLSL} from './rendu.js';
+const ULTRA=ULTRA_&&!TOUCH;// la végétation la plus dense est réservée à l'ordinateur ; l'iPhone 17 a celle du niveau juste en dessous
 import {W,U,HX,HY,Z0} from './monde.js';
 import {tx,reel,img} from './matieres.js';
 import {hiver} from './place.js';

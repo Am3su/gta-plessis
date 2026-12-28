@@ -6,7 +6,7 @@ import {serre,decode} from './serre.js';
 import {allege} from './monde.js';
 import {PETIT,TOUCH,ULTRA,affine} from './rendu.js';
 export const G3=new Set(/[?&]sansg3\b/.test(location.search)?[]:'claire paul gerard omar pierre lucas antoine kenji yao bruno denis karim seydou julien loic max hugo theo chloe sophie emma lea julie manon nadia mei anne laura camille sarah fatou awa ginette odette elise victor minh tuan yves jo ali rene pol1 pol2 pol3 doc pharma infirm chef meca ouvrier ouvrier2 sacha said jog2 jog1 stef lin samira helene plomb'.split(' '));
-const V='?g=4',DOS='gens/g3/';
+const V='?g=5',DOS='gens/g3/';
 const deplie=async u=>{const r=await fetch(u+V);if(!r.ok)throw u;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 const COM={tP:{value:null},tPn:{value:null},tMe:{value:null}};let com=null;
 const image=(f,s,an)=>decode(DOS+f+V).then(im=>{const t=new T.Texture(im);t.needsUpdate=true;t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=an;return t});

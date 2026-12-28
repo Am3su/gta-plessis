@@ -113,7 +113,7 @@ float ombreFine(sampler2D m,float bias,vec3 p){p.z+=bias;if(p.z>1.)return 1.;vec
 // matière mate : éclairage physique complet sur ordinateur, version légère sur téléphone
 // véhicules proches : textures en pleine définition, rendues à la mémoire quand on s'éloigne
 const FIN=new Map();let finT=0,occ=0;
-export function affine(cle,ts,urls,max=7,op=null){const t=performance.now();const f0=FIN.get(cle);if(f0){f0.vu=t;return}if(!CINE||!TOUCH&&!op||t-finT<(TOUCH?650:250)||occ)return;finT=t;occ=1;const f={vu:t,ts,urls,op};FIN.set(cle,f);Promise.all(urls.map((u,i)=>echange(ts[i],u,op))).catch(()=>{}).finally(()=>occ=0);
+export function affine(cle,ts,urls,max=7,op){const t=performance.now();const f0=FIN.get(cle);if(f0){f0.vu=t;return}if(!CINE||!TOUCH&&!op||t-finT<(TOUCH?650:250)||occ)return;finT=t;occ=1;const f={vu:t,ts,urls,op};FIN.set(cle,f);Promise.all(urls.map((u,i)=>echange(ts[i],u,op))).catch(()=>{}).finally(()=>occ=0);
  if(FIN.size>max){const v=[...FIN].filter(e=>e[0]!=cle).sort((a,b)=>a[1].vu-b[1].vu)[0];if(v&&t-v[1].vu>2500){FIN.delete(v[0]);Promise.all(v[1].urls.map((u,i)=>echange(v[1].ts[i],u.replace('.webp',v[1].op?.bas||'p.webp'),v[1].op))).catch(()=>{})}}}
 export const Mate=PETIT?T.MeshLambertMaterial:T.MeshStandardMaterial;
 export const VENT_GLSL=`float rafale(vec2 p,float t){return clamp(.42+.36*sin(p.x*.045+p.y*.031-t*.85)*sin(p.x*.019-p.y*.034+t*.41+1.7)+.30*sin(p.x*.11-p.y*.07-t*1.9+2.),0.,1.);}`;
